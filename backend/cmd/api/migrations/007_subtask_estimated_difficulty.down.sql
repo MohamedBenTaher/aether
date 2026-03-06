@@ -1,0 +1,1 @@
+-- SQLite: DROP COLUMN not supported in older versions; no-op.

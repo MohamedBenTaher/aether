@@ -1,0 +1,17 @@
+# Env and secrets — never commit
+backend/.env
+.env
+.env.local
+.env.*.local
+
+# SQLite data (local)
+backend/data/
+*.db
+
+# Build and IDE
+.DS_Store
+*.log
+**/.agents/**
+**/.cursor/**
+**/.superdesign/**
+**/docs/**

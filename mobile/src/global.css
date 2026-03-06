@@ -1,0 +1,70 @@
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css";
+
+/* ========== Aether design tokens (from .superdesign/DESIGN_CONTEXT.md) ========== */
+@layer theme {
+  @theme {
+    /* Colors — ink (text, buttons, accents) + paper (backgrounds, borders) */
+    --color-ink-900: #1a1a1a;
+    --color-ink-700: #2b2b2b;
+    --color-ink-600: #8e8e8e;
+    --color-paper-50: #f9f9f8;
+    --color-paper-100: #f1f1ef;
+    --color-paper-200: #ededed;
+    --color-paper-white: #ffffff;
+
+    /* Typography — Geist via @expo-google-fonts/geist */
+    --font-sans: "Geist_400Regular", system-ui, sans-serif;
+
+    /* Border radius — cards/sheets 24px, icons/buttons 12px, small 8px */
+    --radius-card: 24px;
+    --radius-button: 12px;
+    --radius-sm: 8px;
+
+    /* Shadow — subtle soft shadow for cards */
+    --shadow-soft: 0 8px 24px rgba(0, 0, 0, 0.06), 0 2px 10px rgba(0, 0, 0, 0.06);
+
+    /* Spacing — page 24px, card content 16px */
+    --spacing-page: 24px;
+    --spacing-card: 16px;
+
+    /* Safe area — iOS bottom (e.g. tab bar padding) */
+    --safe-area-bottom: 34px;
+  }
+}
+
+/* Raw CSS variables for use in JS (useCSSVariable) or inline styles */
+:root {
+  --aether-ink-900: #1a1a1a;
+  --aether-ink-700: #2b2b2b;
+  --aether-ink-600: #8e8e8e;
+  --aether-paper-50: #f9f9f8;
+  --aether-paper-100: #f1f1ef;
+  --aether-paper-200: #ededed;
+  --aether-paper-white: #ffffff;
+  --aether-radius-card: 24px;
+  --aether-radius-button: 12px;
+  --aether-radius-sm: 8px;
+  --aether-spacing-page: 24px;
+  --aether-spacing-card: 16px;
+  --aether-safe-area-bottom: 34px;
+}
+
+@media android {
+  :root {
+    --font-mono: monospace;
+    --font-rounded: normal;
+    --font-serif: serif;
+    --font-sans: normal;
+  }
+}
+
+@media ios {
+  :root {
+    --font-mono: ui-monospace;
+    --font-serif: ui-serif;
+    --font-sans: system-ui;
+    --font-rounded: ui-rounded;
+  }
+}

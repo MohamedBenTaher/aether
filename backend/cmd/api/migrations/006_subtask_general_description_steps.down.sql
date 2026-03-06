@@ -1,0 +1,2 @@
+-- SQLite does not support DROP COLUMN in older versions; leave columns or recreate table if needed.
+-- This migration is intentionally minimal for rollback safety.

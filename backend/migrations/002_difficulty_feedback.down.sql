@@ -1,0 +1,2 @@
+-- SQLite does not support DROP COLUMN until 3.35; leave column for backward compatibility or recreate table
+-- For simplicity we leave the column; downgrade would require table recreation.

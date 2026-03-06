@@ -1,0 +1,4 @@
+# Backend uses SQLite (file at DB_PATH); no separate DB container.
+# Run the backend locally: in backend/, copy .env.example to .env, set JWT_SECRET, then make run.
+
+services: {}
