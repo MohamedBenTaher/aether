@@ -18,6 +18,7 @@ import { Icons } from "@/components/icons";
 import { useQueryClient } from "@tanstack/react-query";
 import { getGetGoalsGoalIdSubtasksQueryKey, getGetGoalsQueryKey } from "@/src/api/api";
 import { colors, type, radius, safeArea, spacing } from "@/src/theme/tokens";
+import { useTheme } from "@/src/theme/useTheme";
 
 const { height: SCREEN_HEIGHT } = Dimensions.get("window");
 const SHEET_HEIGHT = Math.min(SCREEN_HEIGHT * 0.82, 640);
@@ -43,6 +44,7 @@ export function UpdatePlanChatSheet({
   goalId,
   onPlanUpdated,
 }: UpdatePlanChatSheetProps) {
+  const t = useTheme();
   const queryClient = useQueryClient();
   const scrollRef = useRef<ScrollView>(null);
   const translateY = useRef(new Animated.Value(SHEET_HEIGHT)).current;
@@ -196,7 +198,7 @@ export function UpdatePlanChatSheet({
         >
           <Animated.View
             style={{
-              backgroundColor: colors.paper.white,
+              backgroundColor: t.bgElevated,
               borderTopLeftRadius: radius.card,
               borderTopRightRadius: radius.card,
               minHeight: 280,
@@ -211,7 +213,7 @@ export function UpdatePlanChatSheet({
                 paddingVertical: 16,
                 paddingHorizontal: 24,
                 borderBottomWidth: 1,
-                borderBottomColor: colors.paper[200],
+                borderBottomColor: t.separator,
               }}
               {...panResponder.panHandlers}
             >
@@ -220,10 +222,10 @@ export function UpdatePlanChatSheet({
                     width: 40,
                     height: 4,
                     borderRadius: 2,
-                    backgroundColor: colors.paper[200],
+                    backgroundColor: t.separator,
                   }}
                 />
-                <Text style={[type.h3, { color: colors.ink[900], marginTop: 12 }]}>
+                <Text style={[type.h3, { color: t.textPrimary, marginTop: 12 }]}>
                   Update plan
                 </Text>
               </View>
@@ -252,11 +254,11 @@ export function UpdatePlanChatSheet({
                         borderRadius: radius.button,
                         borderCurve: "continuous",
                         backgroundColor:
-                          msg.role === "user" ? colors.ink[900] : colors.paper[100],
+                          msg.role === "user" ? t.textPrimary : t.inputBg,
                       }}
                     >
                       <Text
-                        style={[type.bodySmall, { color: msg.role === "user" ? colors.paper.white : colors.ink[900] }]}
+                        style={[type.bodySmall, { color: msg.role === "user" ? t.bgElevated : t.textPrimary }]}
                         selectable
                       >
                         {msg.text}
@@ -280,19 +282,19 @@ export function UpdatePlanChatSheet({
                     value={inputText}
                     onChangeText={setInputText}
                     placeholder="e.g. Make it shorter, add a step for research"
-                    placeholderTextColor={colors.ink[600]}
+                    placeholderTextColor={t.inputPlaceholder}
                     style={[
                       type.body,
                       {
                         flex: 1,
                         paddingHorizontal: 16,
                         paddingVertical: 12,
-                        backgroundColor: colors.paper[50],
+                        backgroundColor: t.inputBg,
                         borderRadius: radius.button,
                         borderCurve: "continuous",
                         borderWidth: 1,
-                        borderColor: colors.paper[200],
-                        color: colors.ink[900],
+                        borderColor: t.inputBorder,
+                        color: t.textPrimary,
                         maxHeight: 100,
                       },
                     ]}
@@ -309,20 +311,20 @@ export function UpdatePlanChatSheet({
                       height: 48,
                       borderRadius: 24,
                       borderCurve: "continuous",
-                      backgroundColor: colors.ink[900],
+                      backgroundColor: t.textPrimary,
                       alignItems: "center",
                       justifyContent: "center",
                       opacity: inputText.trim() ? (pressed ? 0.9 : 1) : 0.4,
                     })}
                   >
-                    <Icons.send color={colors.paper.white} size={20} />
+                    <Icons.send color={t.bgElevated} size={20} />
                   </Pressable>
                 </View>
               )}
 
               {isCreating && (
                 <View style={{ paddingHorizontal: spacing.page, paddingTop: 8 }}>
-                  <Text style={[type.bodySmall, { color: colors.ink[600] }]}>
+                  <Text style={[type.bodySmall, { color: t.textSecondary }]}>
                     Updating your plan…
                   </Text>
                 </View>

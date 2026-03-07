@@ -6,6 +6,7 @@ import { Pressable, Text, View } from "react-native";
 import { Icons } from "@/components/icons";
 import { getFocusRecipe, type FocusRecipeId } from "@/src/theme/focus-recipes";
 import { colors, font, type, radius, safeArea, spacing } from "@/src/theme/tokens";
+import { useTheme } from "@/src/theme/useTheme";
 
 function formatTime(seconds: number): string {
   const m = Math.floor(seconds / 60);
@@ -14,6 +15,7 @@ function formatTime(seconds: number): string {
 }
 
 export default function FocusScreen() {
+  const t = useTheme();
   const { taskId, taskTitle, goalId, recipeId } = useLocalSearchParams<{
     taskId: string;
     taskTitle: string;
@@ -76,10 +78,10 @@ export default function FocusScreen() {
     return (
       <>
         <Stack.Screen options={{ title: "Focus", headerBackTitle: "Back" }} />
-        <View style={{ flex: 1, backgroundColor: colors.background.page, justifyContent: "center", alignItems: "center", padding: spacing.page }}>
-          <Text style={[type.bodySmall, { color: colors.ink[600] }]} selectable>Invalid focus session. Go back and select a task and focus style.</Text>
-          <Pressable onPress={() => router.back()} style={{ marginTop: 16, paddingVertical: 12, paddingHorizontal: 20, backgroundColor: colors.ink[900], borderRadius: radius.button }}>
-            <Text style={[type.body, { fontFamily: font.semiBold, color: colors.paper.white }]}>Back</Text>
+        <View style={{ flex: 1, backgroundColor: t.bg, justifyContent: "center", alignItems: "center", padding: spacing.page }}>
+          <Text style={[type.bodySmall, { color: t.textSecondary }]} selectable>Invalid focus session. Go back and select a task and focus style.</Text>
+          <Pressable onPress={() => router.back()} style={{ marginTop: 16, paddingVertical: 12, paddingHorizontal: 20, backgroundColor: t.textPrimary, borderRadius: radius.button }}>
+            <Text style={[type.body, { fontFamily: font.semiBold, color: t.bgElevated }]}>Back</Text>
           </Pressable>
         </View>
       </>
@@ -102,7 +104,7 @@ export default function FocusScreen() {
       />
       <ScreenBackground
         style={{
-          backgroundColor: isBreak ? colors.paper[100] : colors.background.page,
+          backgroundColor: isBreak ? t.card : t.bg,
         }}
       >
         <View
@@ -119,7 +121,7 @@ export default function FocusScreen() {
         <View style={{ alignItems: "center", flex: 1, justifyContent: "center" }}>
           <Text
             style={[type.caption, {
-              color: colors.ink[600],
+              color: t.textSecondary,
               textAlign: "center",
               marginBottom: 8,
             }]}
@@ -133,7 +135,7 @@ export default function FocusScreen() {
               ...type.display,
               fontSize: 48,
               fontFamily: font.bold,
-              color: colors.ink[900],
+              color: t.textPrimary,
               fontVariant: ["tabular-nums"],
             }}
             selectable
@@ -141,12 +143,12 @@ export default function FocusScreen() {
             {displayTime}
           </Text>
           {isPomodoro && (
-            <Text style={[type.caption, { color: colors.ink[600], marginTop: 8 }]}>
+            <Text style={[type.caption, { color: t.textSecondary, marginTop: 8 }]}>
               {isBreak ? "Break" : "Focus"}
             </Text>
           )}
           {isCountdown && !isPomodoro && secondsLeft === 0 && (
-            <Text style={[type.h3, { color: colors.ink[900], marginTop: 16 }]}>
+            <Text style={[type.h3, { color: t.textPrimary, marginTop: 16 }]}>
               Done!
             </Text>
           )}
@@ -160,16 +162,16 @@ export default function FocusScreen() {
               height: 72,
               borderRadius: 36,
               borderCurve: "continuous",
-              backgroundColor: colors.ink[900],
+              backgroundColor: t.textPrimary,
               alignItems: "center",
               justifyContent: "center",
               opacity: pressed ? 0.9 : 1,
             })}
           >
             {running ? (
-              <Icons.pause size={32} color={colors.paper.white} />
+              <Icons.pause size={32} color={t.bgElevated} />
             ) : (
-              <Icons.play size={32} color={colors.paper.white} />
+              <Icons.play size={32} color={t.bgElevated} />
             )}
           </Pressable>
           <Pressable
@@ -180,12 +182,12 @@ export default function FocusScreen() {
               borderRadius: radius.button,
               borderCurve: "continuous",
               borderWidth: 1,
-              borderColor: colors.paper[200],
-              backgroundColor: colors.paper.white,
+              borderColor: t.separator,
+              backgroundColor: t.bgElevated,
               opacity: pressed ? 0.8 : 1,
             })}
           >
-            <Text style={[type.body, { fontFamily: font.semiBold, color: colors.ink[700] }]}>End session</Text>
+            <Text style={[type.body, { fontFamily: font.semiBold, color: t.iconDefault }]}>End session</Text>
           </Pressable>
         </View>
       </View>

@@ -7,9 +7,11 @@ import { Pressable } from "react-native";
 import { Icons } from "@/components/icons";
 import { postAuthRegister } from "@/src/api/api";
 import { useAuth } from "@/src/auth/auth-context";
-import { colors, font, type, radius, safeArea, spacing } from "@/src/theme/tokens";
+import { font, type, radius, safeArea, spacing } from "@/src/theme/tokens";
+import { useTheme } from "@/src/theme/useTheme";
 
 export default function RegisterScreen() {
+  const t = useTheme();
   const { setSession } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -76,21 +78,21 @@ export default function RegisterScreen() {
         showsVerticalScrollIndicator={false}
       >
         <Pressable onPress={() => router.back()} style={{ flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", marginBottom: 24 }}>
-          <Icons.back size={20} color={colors.ink[600]} />
-          <Text style={[type.h3, { fontFamily: font.regular, color: colors.ink[600] }]}>Back</Text>
+          <Icons.back size={20} color={t.textSecondary} />
+          <Text style={[type.h3, { fontFamily: font.regular, color: t.textSecondary }]}>Back</Text>
         </Pressable>
         <View style={{ marginBottom: 32 }}>
-          <Text style={[type.h1, { fontFamily: font.bold, color: colors.ink[900], marginBottom: 8 }]}>Create account</Text>
-          <Text style={[type.bodySmall, { color: colors.ink[600] }]}>Use your email and a password (min 8 characters).</Text>
+          <Text style={[type.h1, { fontFamily: font.bold, color: t.textPrimary, marginBottom: 8 }]}>Create account</Text>
+          <Text style={[type.bodySmall, { color: t.textSecondary }]}>Use your email and a password (min 8 characters).</Text>
         </View>
 
         <View style={{ gap: 16 }}>
-          <Text style={[type.bodySmall, { fontFamily: font.semiBold, color: colors.ink[900] }]}>Email</Text>
+          <Text style={[type.bodySmall, { fontFamily: font.semiBold, color: t.textPrimary }]}>Email</Text>
           <TextInput
             value={email}
             onChangeText={setEmail}
             placeholder="you@example.com"
-            placeholderTextColor={colors.ink[600]}
+            placeholderTextColor={t.inputPlaceholder}
             autoCapitalize="none"
             autoCorrect={false}
             keyboardType="email-address"
@@ -98,38 +100,38 @@ export default function RegisterScreen() {
               paddingVertical: 14,
               paddingHorizontal: 16,
               ...type.body,
-              backgroundColor: colors.paper.white,
+              backgroundColor: t.inputBg,
               borderRadius: radius.sm,
               borderWidth: 1,
-              borderColor: colors.paper[200],
-              color: colors.ink[900],
+              borderColor: t.inputBorder,
+              color: t.textPrimary,
             }}
           />
 
-          <Text style={[type.bodySmall, { fontFamily: font.semiBold, color: colors.ink[900] }]}>Password</Text>
+          <Text style={[type.bodySmall, { fontFamily: font.semiBold, color: t.textPrimary }]}>Password</Text>
           <View
             style={{
               flexDirection: "row",
               alignItems: "center",
-              backgroundColor: colors.paper.white,
+              backgroundColor: t.inputBg,
               borderRadius: radius.sm,
               borderCurve: "continuous",
               borderWidth: 1,
-              borderColor: colors.paper[200],
+              borderColor: t.inputBorder,
             }}
           >
             <TextInput
               value={password}
               onChangeText={setPassword}
               placeholder="At least 8 characters"
-              placeholderTextColor={colors.ink[600]}
+              placeholderTextColor={t.inputPlaceholder}
               secureTextEntry={!showPassword}
               style={{
                 flex: 1,
                 paddingVertical: 14,
                 paddingHorizontal: 16,
                 fontSize: 16,
-                color: colors.ink[900],
+                color: t.textPrimary,
               }}
             />
             <Pressable
@@ -140,36 +142,36 @@ export default function RegisterScreen() {
                 opacity: pressed ? 0.7 : 1,
               })}
             >
-              <Text style={[type.caption, { color: colors.ink[600] }]}>
+              <Text style={[type.caption, { color: t.textSecondary }]}>
                 {showPassword ? "Hide" : "Show"}
               </Text>
             </Pressable>
           </View>
 
-          <Text style={[type.bodySmall, { fontFamily: font.semiBold, color: colors.ink[900] }]}>Confirm password</Text>
+          <Text style={[type.bodySmall, { fontFamily: font.semiBold, color: t.textPrimary }]}>Confirm password</Text>
           <View
             style={{
               flexDirection: "row",
               alignItems: "center",
-              backgroundColor: colors.paper.white,
+              backgroundColor: t.inputBg,
               borderRadius: radius.sm,
               borderCurve: "continuous",
               borderWidth: 1,
-              borderColor: colors.paper[200],
+              borderColor: t.inputBorder,
             }}
           >
             <TextInput
               value={confirmPassword}
               onChangeText={setConfirmPassword}
               placeholder="Repeat your password"
-              placeholderTextColor={colors.ink[600]}
+              placeholderTextColor={t.inputPlaceholder}
               secureTextEntry={!showConfirmPassword}
               style={{
                 flex: 1,
                 paddingVertical: 14,
                 paddingHorizontal: 16,
                 fontSize: 16,
-                color: colors.ink[900],
+                color: t.textPrimary,
               }}
             />
             <Pressable
@@ -180,7 +182,7 @@ export default function RegisterScreen() {
                 opacity: pressed ? 0.7 : 1,
               })}
             >
-              <Text style={[type.caption, { color: colors.ink[600] }]}>
+              <Text style={[type.caption, { color: t.textSecondary }]}>
                 {showConfirmPassword ? "Hide" : "Show"}
               </Text>
             </Pressable>
@@ -192,7 +194,7 @@ export default function RegisterScreen() {
             style={({ pressed }) => ({
               marginTop: 8,
               paddingVertical: 16,
-              backgroundColor: colors.ink[900],
+              backgroundColor: t.textPrimary,
               borderRadius: radius.button,
               borderCurve: "continuous",
               alignItems: "center",
@@ -200,17 +202,17 @@ export default function RegisterScreen() {
               transform: [{ scale: pressed && !loading ? 0.98 : 1 }],
             })}
           >
-            <Text style={[type.h3, { color: colors.paper.white }]}>
+            <Text style={[type.h3, { color: t.bgElevated }]}>
               {loading ? "Creating account…" : "Create account"}
             </Text>
           </Pressable>
         </View>
 
         <View style={{ flexDirection: "row", justifyContent: "center", marginTop: 24 }}>
-          <Text style={[type.bodySmall, { color: colors.ink[600] }]}>Already have an account? </Text>
+          <Text style={[type.bodySmall, { color: t.textSecondary }]}>Already have an account? </Text>
           <Link href="/(auth)/sign-in" asChild>
             <Pressable>
-              <Text style={[type.bodySmall, { fontFamily: font.semiBold, color: colors.ink[900] }]}>
+              <Text style={[type.bodySmall, { fontFamily: font.semiBold, color: t.textPrimary }]}>
                 Sign in
               </Text>
             </Pressable>

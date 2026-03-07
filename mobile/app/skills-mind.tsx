@@ -13,25 +13,27 @@ import {
   type SuggestedGoalItem,
 } from "@/src/api/skills-map";
 import { colors, font, type, radius, safeArea, spacing } from "@/src/theme/tokens";
+import { useTheme } from "@/src/theme/useTheme";
 
 function SkillRow({ skill, maxCount }: { skill: SkillLabel; maxCount: number }) {
+  const t = useTheme();
   const pct = maxCount > 0 ? Math.min((skill.count / maxCount) * 100, 100) : 0;
   return (
     <View style={{ marginBottom: 16 }}>
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-        <Text style={[type.bodySmall, { fontFamily: font.semiBold, color: colors.stone[800] }]} selectable>
+        <Text style={[type.bodySmall, { fontFamily: font.semiBold, color: t.textPrimary }]} selectable>
           {skill.label}
         </Text>
-        <Text style={[type.captionSmall, { color: colors.stone[500], fontVariant: ["tabular-nums"] as const }]} selectable>
+        <Text style={[type.captionSmall, { color: t.textMuted, fontVariant: ["tabular-nums"] as const }]} selectable>
           {skill.count} task{skill.count !== 1 ? "s" : ""}
         </Text>
       </View>
-      <View style={{ height: 6, backgroundColor: colors.stone[100], borderRadius: radius.full, overflow: "hidden" }}>
+      <View style={{ height: 6, backgroundColor: t.separator, borderRadius: radius.full, overflow: "hidden" }}>
         <View
           style={{
             height: "100%",
             width: `${pct}%`,
-            backgroundColor: colors.orange[500],
+            backgroundColor: t.accent,
             borderRadius: radius.full,
           }}
         />
@@ -47,36 +49,38 @@ function SuggestionCard({
   suggestion: SuggestedGoalItem;
   onPress: () => void;
 }) {
+  const t = useTheme();
   return (
     <Pressable
       onPress={onPress}
       style={({ pressed }) => ({
-        backgroundColor: colors.paper.white,
+        backgroundColor: t.bgElevated,
         borderRadius: radius.card,
         padding: 20,
         borderWidth: 1,
-        borderColor: colors.stone[200],
+        borderColor: t.cardBorder,
         opacity: pressed ? 0.9 : 1,
         transform: [{ scale: pressed ? 0.98 : 1 }],
       })}
     >
-      <Text style={[type.h3, { color: colors.stone[900], marginBottom: 8 }]} selectable numberOfLines={2}>
+      <Text style={[type.h3, { color: t.textPrimary, marginBottom: 8 }]} selectable numberOfLines={2}>
         {suggestion.title}
       </Text>
       {suggestion.rationale ? (
-        <Text style={[type.caption, { color: colors.stone[600], lineHeight: 20 }]} selectable numberOfLines={2}>
+        <Text style={[type.caption, { color: t.textSecondary, lineHeight: 20 }]} selectable numberOfLines={2}>
           {suggestion.rationale}
         </Text>
       ) : null}
       <View style={{ flexDirection: "row", alignItems: "center", marginTop: 12, gap: 6 }}>
-        <Text style={[type.captionSmall, { fontFamily: font.semiBold, color: colors.orange[600] }]}>Add as goal</Text>
-        <Icons.chevronForward size={14} color={colors.orange[600]} />
+        <Text style={[type.captionSmall, { fontFamily: font.semiBold, color: t.accentSecondary }]}>Add as goal</Text>
+        <Icons.chevronForward size={14} color={t.accentSecondary} />
       </View>
     </Pressable>
   );
 }
 
 export default function SkillsMindScreen() {
+  const t = useTheme();
   const insets = useSafeAreaInsets();
   const { data: mapData, isLoading: mapLoading, error: mapError } = useSkillsMap();
   const { data: suggestionsData, isLoading: suggestionsLoading } = useSkillsMapSuggestions();
@@ -107,15 +111,15 @@ export default function SkillsMindScreen() {
           width: 40,
           height: 40,
           borderRadius: 20,
-          backgroundColor: "rgba(255,255,255,0.6)",
+          backgroundColor: t.card,
           borderWidth: 1,
-          borderColor: colors.stone[200],
+          borderColor: t.cardBorder,
           alignItems: "center",
           justifyContent: "center",
           opacity: pressed ? 0.8 : 1,
         })}
       >
-        <Icons.back size={20} color={colors.stone[900]} />
+        <Icons.back size={20} color={t.textPrimary} />
       </Pressable>
 
       <ScrollView
@@ -133,18 +137,18 @@ export default function SkillsMindScreen() {
           entering={FadeInDown.duration(280).easing(Easing.out(Easing.cubic))}
           style={{ marginBottom: 8 }}
         >
-          <Text style={[type.h1, { fontFamily: font.bold, color: colors.stone[900] }]} selectable>
+          <Text style={[type.h1, { fontFamily: font.bold, color: t.textPrimary }]} selectable>
             Skills Mind
           </Text>
-          <Text style={[type.bodySmall, { color: colors.stone[500], marginTop: 4 }]} selectable>
+          <Text style={[type.bodySmall, { color: t.textMuted, marginTop: 4 }]} selectable>
             Your progress inferred from completed goals and tasks
           </Text>
         </Animated.View>
 
         {mapLoading ? (
-          <Text style={[type.caption, { color: colors.stone[500] }]}>Loading…</Text>
+          <Text style={[type.caption, { color: t.textMuted }]}>Loading…</Text>
         ) : mapError ? (
-          <Text style={[type.caption, { color: colors.stone[600] }]}>
+          <Text style={[type.caption, { color: t.textSecondary }]}>
             Could not load your skills map. Pull to retry.
           </Text>
         ) : (
@@ -153,19 +157,19 @@ export default function SkillsMindScreen() {
             <Animated.View
               entering={FadeInDown.duration(300).easing(Easing.out(Easing.cubic)).delay(50)}
               style={{
-                backgroundColor: "rgba(255,255,255,0.8)",
+                backgroundColor: t.card,
                 borderRadius: 16,
                 padding: 20,
                 borderWidth: 1,
-                borderColor: "rgba(231,229,228,0.6)",
+                borderColor: t.cardBorder,
               }}
             >
               <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end" }}>
                 <View>
-                  <Text style={[type.labelSmall, { color: colors.stone[500], letterSpacing: 0.5 }]} selectable>
+                  <Text style={[type.labelSmall, { color: t.textMuted, letterSpacing: 0.5 }]} selectable>
                     COMPLETED
                   </Text>
-                  <Text style={[type.h2, { fontFamily: font.bold, color: colors.stone[900], marginTop: 4 }]} selectable>
+                  <Text style={[type.h2, { fontFamily: font.bold, color: t.textPrimary, marginTop: 4 }]} selectable>
                     {summary.completed_tasks} task{summary.completed_tasks !== 1 ? "s" : ""} across {summary.completed_goals} goal{summary.completed_goals !== 1 ? "s" : ""}
                   </Text>
                 </View>
@@ -177,12 +181,12 @@ export default function SkillsMindScreen() {
               <Animated.View
                 entering={FadeInDown.duration(300).easing(Easing.out(Easing.cubic)).delay(75)}
                 style={{
-                  backgroundColor: colors.stone[100],
+                  backgroundColor: t.inputBg,
                   borderRadius: radius.sm,
                   padding: 16,
                 }}
               >
-                <Text style={[type.bodySmall, { color: colors.stone[700], lineHeight: 22 }]} selectable>
+                <Text style={[type.bodySmall, { color: t.iconDefault, lineHeight: 22 }]} selectable>
                   {narrative}
                 </Text>
               </Animated.View>
@@ -193,14 +197,14 @@ export default function SkillsMindScreen() {
               <Animated.View
                 entering={FadeInDown.duration(300).easing(Easing.out(Easing.cubic)).delay(100)}
                 style={{
-                  backgroundColor: "rgba(255,255,255,0.8)",
+                  backgroundColor: t.card,
                   borderRadius: 16,
                   padding: 20,
                   borderWidth: 1,
-                  borderColor: "rgba(231,229,228,0.6)",
+                  borderColor: t.cardBorder,
                 }}
               >
-                <Text style={[type.labelSmall, { color: colors.stone[500], marginBottom: 16, letterSpacing: 0.5 }]} selectable>
+                <Text style={[type.labelSmall, { color: t.textMuted, marginBottom: 16, letterSpacing: 0.5 }]} selectable>
                   SKILLS & TOPICS
                 </Text>
                 {skills.map((skill) => (
@@ -211,12 +215,12 @@ export default function SkillsMindScreen() {
               <Animated.View
                 entering={FadeInDown.duration(300).easing(Easing.out(Easing.cubic)).delay(100)}
                 style={{
-                  backgroundColor: colors.stone[100],
+                  backgroundColor: t.inputBg,
                   borderRadius: radius.sm,
                   padding: 20,
                 }}
               >
-                <Text style={[type.bodySmall, { color: colors.stone[600], lineHeight: 22 }]} selectable>
+                <Text style={[type.bodySmall, { color: t.textSecondary, lineHeight: 22 }]} selectable>
                   Complete goals and tasks to see your skills map here. Your accomplishments will shape your inferred skills and suggested next steps.
                 </Text>
               </Animated.View>
@@ -224,11 +228,11 @@ export default function SkillsMindScreen() {
 
             {/* Suggested next steps */}
             <Animated.View entering={FadeInDown.duration(300).easing(Easing.out(Easing.cubic)).delay(125)}>
-              <Text style={[type.labelSmall, { color: colors.stone[500], paddingHorizontal: 4, marginBottom: 12, letterSpacing: 0.5 }]} selectable>
+              <Text style={[type.labelSmall, { color: t.textMuted, paddingHorizontal: 4, marginBottom: 12, letterSpacing: 0.5 }]} selectable>
                 SUGGESTED NEXT STEPS
               </Text>
               {suggestionsLoading ? (
-                <Text style={[type.caption, { color: colors.stone[500] }]}>Loading suggestions…</Text>
+                <Text style={[type.caption, { color: t.textMuted }]}>Loading suggestions…</Text>
               ) : suggestions.length > 0 ? (
                 <View style={{ gap: 12 }}>
                   {suggestions.map((s) => (
@@ -242,12 +246,12 @@ export default function SkillsMindScreen() {
               ) : (
                 <View
                   style={{
-                    backgroundColor: colors.stone[100],
+                    backgroundColor: t.inputBg,
                     borderRadius: radius.sm,
                     padding: 16,
                   }}
                 >
-                  <Text style={[type.caption, { color: colors.stone[600] }]} selectable>
+                  <Text style={[type.caption, { color: t.textSecondary }]} selectable>
                     Complete more goals to get personalized next-step suggestions.
                   </Text>
                 </View>

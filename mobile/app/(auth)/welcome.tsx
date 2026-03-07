@@ -3,9 +3,12 @@ import { Link, router } from "expo-router";
 import { ScrollView, Text, View } from "react-native";
 import { Pressable } from "react-native";
 
-import { colors, font, type, radius, safeArea, spacing } from "@/src/theme/tokens";
+import { font, type, radius, safeArea, spacing } from "@/src/theme/tokens";
+import { useTheme } from "@/src/theme/useTheme";
 
 export default function WelcomeScreen() {
+  const t = useTheme();
+
   return (
     <ScreenBackground>
       <ScrollView
@@ -21,10 +24,10 @@ export default function WelcomeScreen() {
       showsVerticalScrollIndicator={false}
     >
       <View style={{ alignItems: "center", marginBottom: 40 }}>
-        <Text style={[type.display, { fontSize: 32, fontFamily: font.bold, color: colors.ink[900], textAlign: "center", marginBottom: 8 }]}>
+        <Text style={[type.display, { fontSize: 32, fontFamily: font.bold, color: t.textPrimary, textAlign: "center", marginBottom: 8 }]}>
           Aether Goals
         </Text>
-        <Text style={[type.h3, { fontFamily: font.regular, color: colors.ink[600], textAlign: "center" }]} selectable>
+        <Text style={[type.h3, { fontFamily: font.regular, color: t.textSecondary, textAlign: "center" }]} selectable>
           AI-powered task planning. Get started in seconds.
         </Text>
       </View>
@@ -39,14 +42,14 @@ export default function WelcomeScreen() {
               justifyContent: "center",
               paddingVertical: 16,
               paddingHorizontal: 24,
-              backgroundColor: colors.ink[900],
+              backgroundColor: t.textPrimary,
               borderRadius: radius.button,
               borderCurve: "continuous",
               opacity: pressed ? 0.9 : 1,
               transform: [{ scale: pressed ? 0.98 : 1 }],
             })}
           >
-            <Text style={[type.h3, { color: colors.paper.white }]}>Sign in with Apple</Text>
+            <Text style={[type.h3, { color: t.bgElevated }]}>Sign in with Apple</Text>
           </Pressable>
         ) : null}
 
@@ -58,22 +61,22 @@ export default function WelcomeScreen() {
             justifyContent: "center",
             paddingVertical: 16,
             paddingHorizontal: 24,
-            backgroundColor: colors.paper.white,
+            backgroundColor: t.bgElevated,
             borderRadius: radius.button,
             borderCurve: "continuous",
             borderWidth: 1,
-            borderColor: colors.paper[200],
+            borderColor: t.separator,
             opacity: pressed ? 0.9 : 1,
             transform: [{ scale: pressed ? 0.98 : 1 }],
           })}
         >
-          <Text style={[type.h3, { color: colors.ink[900] }]}>Sign in with Google</Text>
+          <Text style={[type.h3, { color: t.textPrimary }]}>Sign in with Google</Text>
         </Pressable>
 
         <View style={{ flexDirection: "row", alignItems: "center", gap: 16, marginVertical: 8 }}>
-          <View style={{ flex: 1, height: 1, backgroundColor: colors.paper[200] }} />
-          <Text style={[type.caption, { color: colors.ink[600] }]}>or</Text>
-          <View style={{ flex: 1, height: 1, backgroundColor: colors.paper[200] }} />
+          <View style={{ flex: 1, height: 1, backgroundColor: t.separator }} />
+          <Text style={[type.caption, { color: t.textSecondary }]}>or</Text>
+          <View style={{ flex: 1, height: 1, backgroundColor: t.separator }} />
         </View>
 
         <Link href="/(auth)/sign-in" asChild>
@@ -84,24 +87,24 @@ export default function WelcomeScreen() {
               justifyContent: "center",
               paddingVertical: 16,
               paddingHorizontal: 24,
-              backgroundColor: colors.paper.white,
+              backgroundColor: t.bgElevated,
               borderRadius: radius.button,
               borderCurve: "continuous",
               borderWidth: 1,
-              borderColor: colors.paper[200],
+              borderColor: t.separator,
               opacity: pressed ? 0.9 : 1,
               transform: [{ scale: pressed ? 0.98 : 1 }],
             })}
           >
-            <Text style={[type.h3, { color: colors.ink[900] }]}>Sign in with email</Text>
+            <Text style={[type.h3, { color: t.textPrimary }]}>Sign in with email</Text>
           </Pressable>
         </Link>
 
         <View style={{ flexDirection: "row", justifyContent: "center", marginTop: 16 }}>
-          <Text style={[type.bodySmall, { color: colors.ink[600] }]}>New here? </Text>
+          <Text style={[type.bodySmall, { color: t.textSecondary }]}>New here? </Text>
           <Link href="/(auth)/register" asChild>
             <Pressable>
-              <Text style={[type.bodySmall, { fontFamily: font.semiBold, color: colors.ink[900] }]}>Create account</Text>
+              <Text style={[type.bodySmall, { fontFamily: font.semiBold, color: t.textPrimary }]}>Create account</Text>
             </Pressable>
           </Link>
         </View>

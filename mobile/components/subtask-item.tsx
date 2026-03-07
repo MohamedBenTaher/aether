@@ -9,77 +9,41 @@ import Animated, {
 import Markdown from "react-native-markdown-display";
 
 import { Icons } from "@/components/icons";
-import { colors, font, type, radius, spacing } from "@/src/theme/tokens";
+import { useTheme, type ThemePalette } from "@/src/theme/useTheme";
+import { font, type, radius, spacing } from "@/src/theme/tokens";
 
-const markdownStyles = {
-  body: {
-    ...type.caption,
-    color: colors.stone[700],
-    lineHeight: 24,
-    fontSize: 14,
-  },
-  paragraph: {
-    marginTop: 0,
-    marginBottom: 12,
-  },
-  heading1: {
-    ...type.h3,
-    color: colors.stone[900],
-    marginTop: 16,
-    marginBottom: 8,
-  },
-  heading2: {
-    ...type.body,
-    fontFamily: font.semiBold,
-    color: colors.stone[800],
-    marginTop: 14,
-    marginBottom: 6,
-  },
-  heading3: {
-    ...type.body,
-    fontFamily: font.medium,
-    color: colors.stone[700],
-    marginTop: 10,
-    marginBottom: 4,
-  },
-  code_inline: {
-    backgroundColor: colors.stone[100],
-    color: colors.stone[800],
-    paddingHorizontal: 6,
-    paddingVertical: 3,
-    borderRadius: 6,
-    fontFamily: "monospace",
-    fontSize: 13,
-  },
-  code_block: {
-    backgroundColor: colors.stone[100],
-    color: colors.stone[800],
-    padding: 14,
-    borderRadius: radius.button,
-    marginVertical: 10,
-    fontFamily: "monospace",
-    fontSize: 13,
-    lineHeight: 20,
-  },
-  bullet_list: {
-    marginTop: 4,
-    marginBottom: 12,
-    paddingLeft: 4,
-  },
-  ordered_list: {
-    marginTop: 4,
-    marginBottom: 12,
-    paddingLeft: 4,
-  },
-  list_item: {
-    marginBottom: 10,
-    paddingVertical: 2,
-  },
-  strong: {
-    color: colors.stone[900],
-    fontWeight: "600" as const,
-  },
-};
+function makeMarkdownStyles(t: ThemePalette) {
+  return {
+    body: { ...type.caption, color: t.textSecondary, lineHeight: 24, fontSize: 14 },
+    paragraph: { marginTop: 0, marginBottom: 12 },
+    heading1: { ...type.h3, color: t.textPrimary, marginTop: 16, marginBottom: 8 },
+    heading2: { ...type.body, fontFamily: font.semiBold, color: t.textPrimary, marginTop: 14, marginBottom: 6 },
+    heading3: { ...type.body, fontFamily: font.medium, color: t.textSecondary, marginTop: 10, marginBottom: 4 },
+    code_inline: {
+      backgroundColor: t.mode === "dark" ? "rgba(255,255,255,0.08)" : "#f5f5f4",
+      color: t.textPrimary,
+      paddingHorizontal: 6,
+      paddingVertical: 3,
+      borderRadius: 6,
+      fontFamily: "monospace" as const,
+      fontSize: 13,
+    },
+    code_block: {
+      backgroundColor: t.mode === "dark" ? "rgba(255,255,255,0.06)" : "#f5f5f4",
+      color: t.textPrimary,
+      padding: 14,
+      borderRadius: radius.button,
+      marginVertical: 10,
+      fontFamily: "monospace" as const,
+      fontSize: 13,
+      lineHeight: 20,
+    },
+    bullet_list: { marginTop: 4, marginBottom: 12, paddingLeft: 4 },
+    ordered_list: { marginTop: 4, marginBottom: 12, paddingLeft: 4 },
+    list_item: { marginBottom: 10, paddingVertical: 2 },
+    strong: { color: t.textPrimary, fontWeight: "600" as const },
+  };
+}
 
 export type EstimatedDifficulty = "easy" | "medium" | "hard";
 export type DifficultyFeedback = "easy" | "just_right" | "too_difficult";
@@ -98,13 +62,10 @@ type SubtaskItemProps = {
   onFocus?: () => void;
   onEdit?: () => void;
   onDelete?: () => void;
-  /** When true, show pencil in row to start editing title */
   editMode?: boolean;
-  /** When true, show TextInput for title and call onTitleBlur on blur */
   isEditingTitle?: boolean;
   onTitleChange?: (text: string) => void;
   onTitleBlur?: () => void;
-  /** When in edit mode, steps are editable. Pass controlled value and callbacks from parent. */
   stepsValue?: string;
   onStepsFocus?: () => void;
   onStepsChange?: (text: string) => void;
@@ -122,8 +83,7 @@ const DIFFICULTY_LABELS: Record<string, string> = {
   too_difficult: "Too difficult",
 };
 
-/** 1–3 bars for easy / medium / hard. */
-function DifficultyBars({ level, color = colors.stone[600] }: { level: string; color?: string }) {
+function DifficultyBars({ level, color }: { level: string; color: string }) {
   const n = level === "hard" ? 3 : level === "medium" ? 2 : 1;
   return (
     <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 2, height: 12 }}>
@@ -133,7 +93,7 @@ function DifficultyBars({ level, color = colors.stone[600] }: { level: string; c
           style={{
             width: 3,
             borderRadius: 2,
-            backgroundColor: i <= n ? color : colors.stone[200],
+            backgroundColor: i <= n ? color : "rgba(128,128,128,0.2)",
             height: 4 + (i - 1) * 2,
           }}
         />
@@ -165,13 +125,14 @@ export function SubtaskItem({
   onStepsChange,
   onStepsBlur,
 }: SubtaskItemProps) {
+  const t = useTheme();
   const [expanded, setExpanded] = useState(defaultExpanded);
   const hasSteps = !!(steps?.trim());
   const hasDetails = !!(generalDescription?.trim() || hasSteps || estimatedDays > 0 || estimatedDifficulty || difficultyFeedback);
   const effectiveDifficulty = difficultyFeedback ?? estimatedDifficulty;
-  const difficultyLabel = effectiveDifficulty ? DIFFICULTY_LABELS[effectiveDifficulty] ?? effectiveDifficulty : null;
   const hasActions = !!(onFocus || onEdit || onDelete);
   const canExpand = hasDetails || hasActions || (editMode && !!onStepsBlur);
+  const markdownStyles = makeMarkdownStyles(t);
 
   const toggleExpand = () => {
     if (!canExpand) return;
@@ -182,19 +143,12 @@ export function SubtaskItem({
     <Animated.View
       layout={LinearTransition.duration(220)}
       style={{
-        backgroundColor: colors.paper.white,
+        backgroundColor: t.card,
         borderRadius: 16,
         borderCurve: "continuous",
-        paddingVertical: 0,
-        paddingHorizontal: 0,
         overflow: "hidden",
         borderWidth: 1,
-        borderColor: colors.stone[100],
-        shadowColor: "#000",
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.03,
-        shadowRadius: 10,
-        elevation: 2,
+        borderColor: t.cardBorder,
       }}
     >
       <Pressable
@@ -204,7 +158,7 @@ export function SubtaskItem({
           alignItems: "center",
           paddingVertical: spacing.card,
           paddingLeft: 12,
-          paddingRight: spacing.page,
+          paddingRight: 20,
           gap: 12,
           opacity: pressed ? 0.96 : 1,
         })}
@@ -223,7 +177,7 @@ export function SubtaskItem({
         >
           <Icons.checkbox
             size={26}
-            color={completed ? colors.stone[900] : colors.stone[600]}
+            color={completed ? t.accent : t.checkboxStroke}
             completed={completed}
           />
         </Pressable>
@@ -237,58 +191,50 @@ export function SubtaskItem({
                 onBlur={onTitleBlur}
                 autoFocus
                 selectTextOnFocus
-                style={[type.body, { fontFamily: font.semiBold, color: colors.stone[900], flex: 1, minWidth: 0, paddingVertical: 0 }]}
+                style={[type.body, { fontFamily: font.semiBold, color: t.textPrimary, flex: 1, minWidth: 0, paddingVertical: 0 }]}
                 placeholder="Task title"
-                placeholderTextColor={colors.stone[400]}
+                placeholderTextColor={t.inputPlaceholder}
               />
             ) : (
               <Text
-                style={[type.body, { fontFamily: font.semiBold, color: colors.stone[900],
+                style={[type.body, {
+                  fontFamily: font.semiBold,
+                  color: t.textPrimary,
                   textDecorationLine: completed ? "line-through" : undefined,
-                  opacity: completed ? 0.7 : 1,
+                  opacity: completed ? 0.5 : 1,
                   flex: 1,
                   minWidth: 0,
                 }]}
                 numberOfLines={expanded ? undefined : 1}
-                selectable
               >
                 {title}
               </Text>
             )}
             {!isEditingTitle && effectiveDifficulty && !difficultyFeedback ? (
-              <DifficultyBars level={effectiveDifficulty} />
+              <DifficultyBars level={effectiveDifficulty} color={t.textSecondary} />
             ) : !isEditingTitle && difficultyFeedback ? (
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-                <DifficultyBars
-                  level={effectiveDifficulty === "easy" ? "easy" : effectiveDifficulty === "hard" ? "hard" : "medium"}
-                  color={colors.stone[700]}
-                />
-              </View>
+              <DifficultyBars
+                level={effectiveDifficulty === "easy" ? "easy" : effectiveDifficulty === "hard" ? "hard" : "medium"}
+                color={t.textSecondary}
+              />
             ) : null}
             {editMode && !isEditingTitle && onEdit ? (
               <Pressable
-                onPress={(e) => {
-                  e.stopPropagation();
-                  onEdit();
-                }}
+                onPress={(e) => { e.stopPropagation(); onEdit(); }}
                 hitSlop={8}
                 style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1, padding: 4 })}
               >
-                <Icons.pencil size={18} color={colors.stone[600]} />
+                <Icons.pencil size={18} color={t.iconMuted} />
               </Pressable>
             ) : null}
           </View>
           {!expanded && (
             generalDescription?.trim() ? (
-              <Text
-                style={[type.caption, { fontSize: 13, color: colors.stone[600], marginTop: 4 }]}
-                numberOfLines={2}
-                selectable
-              >
+              <Text style={[type.caption, { fontSize: 13, color: t.textMuted, marginTop: 4 }]} numberOfLines={2}>
                 {generalDescription.trim()}
               </Text>
             ) : canExpand ? (
-              <Text style={[type.caption, { fontSize: 13, color: colors.stone[600], marginTop: 2 }]} numberOfLines={1}>
+              <Text style={[type.caption, { fontSize: 13, color: t.textMuted, marginTop: 2 }]} numberOfLines={1}>
                 {editMode && onStepsBlur ? "Tap to edit steps" : hasSteps ? "Tap for steps" : "Tap for actions"}
               </Text>
             ) : null
@@ -298,9 +244,9 @@ export function SubtaskItem({
         {canExpand && (
           <View style={{ marginLeft: 4 }}>
             {expanded ? (
-              <Icons.chevronUp size={20} color={colors.stone[600]} />
+              <Icons.chevronUp size={20} color={t.iconMuted} />
             ) : (
-              <Icons.chevronDown size={20} color={colors.stone[600]} />
+              <Icons.chevronDown size={20} color={t.iconMuted} />
             )}
           </View>
         )}
@@ -312,17 +258,17 @@ export function SubtaskItem({
           exiting={exitTransition}
           style={{
             borderTopWidth: 1,
-            borderTopColor: colors.stone[100],
+            borderTopColor: t.separator,
             paddingTop: spacing.card,
             paddingBottom: spacing.card,
-            paddingHorizontal: spacing.page,
+            paddingHorizontal: 20,
             paddingLeft: 12 + 12 + 26 + 12,
             gap: 12,
           }}
         >
           {(steps?.trim() || generalDescription?.trim() || (editMode && onStepsBlur)) ? (
             <View style={{ marginBottom: 8 }}>
-              <Text style={[type.labelSmall, { color: colors.stone[500], marginBottom: 10, letterSpacing: 0.5 }]}>
+              <Text style={[type.labelSmall, { color: t.textMuted, marginBottom: 10, letterSpacing: 0.5 }]}>
                 STEPS
               </Text>
               {editMode && onStepsBlur ? (
@@ -332,20 +278,20 @@ export function SubtaskItem({
                   onFocus={onStepsFocus}
                   onBlur={onStepsBlur}
                   placeholder="Add steps (markdown supported)"
-                  placeholderTextColor={colors.stone[400]}
+                  placeholderTextColor={t.inputPlaceholder}
                   multiline
                   textAlignVertical="top"
                   style={[
                     type.caption,
                     {
-                      color: colors.stone[800],
+                      color: t.textPrimary,
                       minHeight: 120,
                       maxHeight: 320,
                       padding: 12,
-                      backgroundColor: colors.stone[50],
+                      backgroundColor: t.inputBg,
                       borderRadius: radius.sm,
                       borderWidth: 1,
-                      borderColor: colors.stone[200],
+                      borderColor: t.inputBorder,
                     },
                   ]}
                 />
@@ -359,7 +305,7 @@ export function SubtaskItem({
                   <Markdown style={markdownStyles}>{steps.trim()}</Markdown>
                 </ScrollView>
               ) : generalDescription?.trim() ? (
-                <Text style={[type.caption, { color: colors.stone[600] }]} selectable>
+                <Text style={[type.caption, { color: t.textSecondary }]}>
                   {generalDescription.trim()}
                 </Text>
               ) : null}
@@ -368,12 +314,12 @@ export function SubtaskItem({
           {(estimatedDifficulty || difficultyFeedback) && expanded ? (
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
               {estimatedDifficulty && (
-                <Text style={[type.caption, { color: colors.stone[600] }]}>
+                <Text style={[type.caption, { color: t.textMuted }]}>
                   Est. difficulty: {DIFFICULTY_LABELS[estimatedDifficulty] ?? estimatedDifficulty}
                 </Text>
               )}
               {difficultyFeedback && (
-                <Text style={[type.caption, { color: colors.stone[700], fontFamily: font.medium }]}>
+                <Text style={[type.caption, { color: t.textSecondary, fontFamily: font.medium }]}>
                   Your take: {DIFFICULTY_LABELS[difficultyFeedback] ?? difficultyFeedback}
                 </Text>
               )}
@@ -381,8 +327,8 @@ export function SubtaskItem({
           ) : null}
           {estimatedDays > 0 ? (
             <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-              <Icons.time size={14} color={colors.stone[600]} />
-              <Text style={[type.caption, { fontSize: 13, color: colors.stone[600] }]} selectable>
+              <Icons.time size={14} color={t.textMuted} />
+              <Text style={[type.caption, { fontSize: 13, color: t.textMuted }]}>
                 Est. {estimatedDays} day{estimatedDays !== 1 ? "s" : ""}
               </Text>
             </View>
@@ -399,13 +345,12 @@ export function SubtaskItem({
                     paddingVertical: 8,
                     paddingHorizontal: 12,
                     borderRadius: radius.button,
-                    borderCurve: "continuous",
-                    backgroundColor: colors.stone[900],
+                    backgroundColor: t.mode === "dark" ? "rgba(255,255,255,0.1)" : "#1c1917",
                     opacity: pressed ? 0.8 : 1,
                   })}
                 >
-                  <Icons.focus size={18} color={colors.paper.white} />
-                  <Text style={[type.caption, { fontFamily: font.medium, color: colors.paper.white }]}>Focus</Text>
+                  <Icons.focus size={18} color={t.mode === "dark" ? t.textPrimary : "#FFFFFF"} />
+                  <Text style={[type.caption, { fontFamily: font.medium, color: t.mode === "dark" ? t.textPrimary : "#FFFFFF" }]}>Focus</Text>
                 </Pressable>
               ) : null}
               {onEdit ? (
@@ -418,13 +363,12 @@ export function SubtaskItem({
                     paddingVertical: 8,
                     paddingHorizontal: 12,
                     borderRadius: radius.button,
-                    borderCurve: "continuous",
-                    backgroundColor: colors.paper[50],
+                    backgroundColor: t.mode === "dark" ? "rgba(255,255,255,0.06)" : "#fafaf9",
                     opacity: pressed ? 0.8 : 1,
                   })}
                 >
-                  <Icons.pencil size={18} color={colors.stone[700]} />
-                  <Text style={[type.caption, { fontFamily: font.medium, color: colors.stone[700] }]}>Edit</Text>
+                  <Icons.pencil size={18} color={t.textSecondary} />
+                  <Text style={[type.caption, { fontFamily: font.medium, color: t.textSecondary }]}>Edit</Text>
                 </Pressable>
               ) : null}
               {onDelete ? (
@@ -437,13 +381,12 @@ export function SubtaskItem({
                     paddingVertical: 8,
                     paddingHorizontal: 12,
                     borderRadius: radius.button,
-                    borderCurve: "continuous",
-                    backgroundColor: colors.paper[50],
+                    backgroundColor: t.mode === "dark" ? "rgba(255,255,255,0.06)" : "#fafaf9",
                     opacity: pressed ? 0.8 : 1,
                   })}
                 >
-                  <Icons.trash size={18} color={colors.stone[600]} />
-                  <Text style={[type.caption, { color: colors.stone[600] }]}>Delete</Text>
+                  <Icons.trash size={18} color={t.red} />
+                  <Text style={[type.caption, { color: t.red }]}>Delete</Text>
                 </Pressable>
               ) : null}
             </View>

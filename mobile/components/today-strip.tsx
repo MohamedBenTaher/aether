@@ -1,15 +1,15 @@
 import { Text, View } from "react-native";
 
-import { colors, font, type } from "@/src/theme/tokens";
+import { useTheme } from "@/src/theme/useTheme";
+import { font, type } from "@/src/theme/tokens";
 
 export type TodayStripProps = {
-  /** Number of goals that have at least one pending task and are due within 7 days */
   goalsWithTasksDue: number;
-  /** Total pending tasks across those goals */
   totalPendingTasks: number;
 };
 
 export function TodayStrip({ goalsWithTasksDue, totalPendingTasks }: TodayStripProps) {
+  const t = useTheme();
   const hasWork = goalsWithTasksDue > 0 && totalPendingTasks > 0;
 
   const summary = hasWork
@@ -26,19 +26,18 @@ export function TodayStrip({ goalsWithTasksDue, totalPendingTasks }: TodayStripP
         gap: 10,
         paddingVertical: 10,
         paddingHorizontal: 14,
-        backgroundColor: hasWork ? colors.accent.pill : "rgba(255,255,255,0.5)",
+        backgroundColor: hasWork ? t.accentMuted : (t.mode === "dark" ? "rgba(255,255,255,0.04)" : "rgba(255,255,255,0.5)"),
         borderRadius: 12,
         borderWidth: 1,
-        borderColor: hasWork ? colors.accent.border : "rgba(255,255,255,0.7)",
+        borderColor: hasWork ? t.accentBorder : t.separator,
       }}
     >
-      {/* Left accent dot */}
       <View
         style={{
           width: 6,
           height: 6,
           borderRadius: 3,
-          backgroundColor: hasWork ? colors.orange[500] : colors.stone[300],
+          backgroundColor: hasWork ? t.accent : t.textMuted,
         }}
       />
       <Text
@@ -46,7 +45,7 @@ export function TodayStrip({ goalsWithTasksDue, totalPendingTasks }: TodayStripP
           type.captionSmall,
           {
             fontFamily: font.semiBold,
-            color: hasWork ? colors.orange[600] : colors.stone[400],
+            color: hasWork ? t.accentSecondary : t.textMuted,
             letterSpacing: 0.3,
             flex: 1,
           },

@@ -102,6 +102,18 @@ export const Icons = {
   bulb: (props?: { size?: number; color?: string }) => (
     <Ionicons name="bulb-outline" size={props?.size ?? defaultSize} color={props?.color ?? defaultColor} />
   ),
+  settings: (props?: { size?: number; color?: string }) => (
+    <Ionicons name="options-outline" size={props?.size ?? defaultSize} color={props?.color ?? defaultColor} />
+  ),
+  star: (props?: { size?: number; color?: string }) => (
+    <Ionicons name="star" size={props?.size ?? 16} color={props?.color ?? defaultColor} />
+  ),
+  starOutline: (props?: { size?: number; color?: string }) => (
+    <Ionicons name="star-outline" size={props?.size ?? 16} color={props?.color ?? defaultColor} />
+  ),
+  moon: (props?: { size?: number; color?: string }) => (
+    <Ionicons name="moon-outline" size={props?.size ?? defaultSize} color={props?.color ?? defaultColor} />
+  ),
 };
 
 /** Icon keys that can be stored per goal (from AI). Must match backend allowedGoalIcons. */

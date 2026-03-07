@@ -4,6 +4,7 @@ import { Modal, Pressable, Text, TextInput, View } from "react-native";
 import { Icons } from "@/components/icons";
 import type { CancelGoalBody, DeletionReason } from "@/src/api/plans";
 import { colors, font, type, radius, spacing } from "@/src/theme/tokens";
+import { useTheme } from "@/src/theme/useTheme";
 
 const REASON_OPTIONS: { value: DeletionReason; label: string }[] = [
   { value: "change_of_priorities", label: "Change of priorities" },
@@ -25,6 +26,7 @@ export function CancelGoalModal({
   onConfirm,
   onClose,
 }: CancelGoalModalProps) {
+  const t = useTheme();
   const [selectedReason, setSelectedReason] = useState<DeletionReason | null>(null);
   const [otherText, setOtherText] = useState("");
 
@@ -59,7 +61,7 @@ export function CancelGoalModal({
           style={{
             width: "100%",
             maxWidth: 360,
-            backgroundColor: colors.paper.white,
+            backgroundColor: t.bgElevated,
             borderRadius: radius.card,
             borderCurve: "continuous",
             padding: spacing.page,
@@ -68,12 +70,12 @@ export function CancelGoalModal({
           }}
           onPress={(e) => e.stopPropagation()}
         >
-          <Text style={[type.caption, { fontSize: 18, fontFamily: font.bold, color: colors.ink[900] }]}>
+          <Text style={[type.caption, { fontSize: 18, fontFamily: font.bold, color: t.textPrimary }]}>
             Why are you canceling this goal?
           </Text>
           {goalTitle ? (
             <Text
-              style={[type.caption, { color: colors.ink[600] }]}
+              style={[type.caption, { color: t.textSecondary }]}
               numberOfLines={2}
               selectable
             >
@@ -91,19 +93,19 @@ export function CancelGoalModal({
                   justifyContent: "space-between",
                   paddingVertical: 14,
                   paddingHorizontal: 16,
-                  backgroundColor: selectedReason === opt.value ? colors.stone[100] : colors.paper[50],
+                  backgroundColor: selectedReason === opt.value ? t.separator : t.inputBg,
                   borderRadius: radius.button,
                   borderCurve: "continuous",
                   borderWidth: 1,
-                  borderColor: selectedReason === opt.value ? colors.stone[300] : "transparent",
+                  borderColor: selectedReason === opt.value ? t.inputBorder : "transparent",
                   opacity: pressed ? 0.9 : 1,
                 })}
               >
-                <Text style={[type.body, { fontFamily: font.medium, color: colors.ink[900] }]}>
+                <Text style={[type.body, { fontFamily: font.medium, color: t.textPrimary }]}>
                   {opt.label}
                 </Text>
                 {selectedReason === opt.value ? (
-                  <Icons.checkmark size={18} color={colors.stone[700]} />
+                  <Icons.checkmark size={18} color={t.iconDefault} />
                 ) : null}
               </Pressable>
             ))}
@@ -111,18 +113,18 @@ export function CancelGoalModal({
           {selectedReason === "other" ? (
             <TextInput
               placeholder="Please specify (required for Other)"
-              placeholderTextColor={colors.stone[400]}
+              placeholderTextColor={t.inputPlaceholder}
               value={otherText}
               onChangeText={setOtherText}
               style={[
                 type.body,
                 {
                   borderWidth: 1,
-                  borderColor: colors.stone[200],
+                  borderColor: t.inputBorder,
                   borderRadius: radius.button,
                   paddingHorizontal: 16,
                   paddingVertical: 12,
-                  color: colors.stone[900],
+                  color: t.textPrimary,
                   minHeight: 44,
                 },
               ]}
@@ -138,11 +140,11 @@ export function CancelGoalModal({
                 paddingVertical: 12,
                 alignItems: "center",
                 borderRadius: radius.button,
-                backgroundColor: colors.paper[100],
+                backgroundColor: t.inputBg,
                 opacity: pressed ? 0.9 : 1,
               })}
             >
-              <Text style={[type.body, { fontFamily: font.medium, color: colors.stone[700] }]}>
+              <Text style={[type.body, { fontFamily: font.medium, color: t.textSecondary }]}>
                 Keep goal
               </Text>
             </Pressable>
@@ -154,11 +156,11 @@ export function CancelGoalModal({
                 paddingVertical: 12,
                 alignItems: "center",
                 borderRadius: radius.button,
-                backgroundColor: canConfirm ? colors.stone[900] : colors.stone[300],
+                backgroundColor: canConfirm ? t.textPrimary : t.inputBorder,
                 opacity: pressed && canConfirm ? 0.9 : 1,
               })}
             >
-              <Text style={[type.body, { fontFamily: font.semiBold, color: colors.paper.white }]}>
+              <Text style={[type.body, { fontFamily: font.semiBold, color: t.bgElevated }]}>
                 Cancel goal
               </Text>
             </Pressable>

@@ -19,12 +19,16 @@ import {
 } from "@/src/api/api";
 import { useAuth } from "@/src/auth/auth-context";
 import { useQueries, useQueryClient } from "@tanstack/react-query";
-import { colors, font, type, radius, safeArea, spacing } from "@/src/theme/tokens";
+import { font, type, radius, safeArea, spacing } from "@/src/theme/tokens";
+import { useTheme } from "@/src/theme/useTheme";
 import type { Goal } from "@/src/api/model";
 import type { Subtask } from "@/src/api/model";
 
-function formatDay(date: Date) {
-  return date.toLocaleDateString("en-US", { weekday: "long" });
+function formatDate(date: Date) {
+  const day = date.toLocaleDateString("en-US", { weekday: "short" });
+  const num = date.getDate().toString().padStart(2, "0");
+  const month = date.toLocaleDateString("en-US", { month: "long" });
+  return `${day} ${num}, ${month}`;
 }
 
 function useGoalsList() {
@@ -42,8 +46,7 @@ function useNextTask(goalId: string | undefined) {
   });
   const subtasks: Subtask[] = data?.data?.subtasks ?? [];
   const next = subtasks.find((s) => s.status !== "done");
-  const goal = goalId ? { id: goalId } : null;
-  return { nextSubtask: next, subtasks, goal };
+  return { nextSubtask: next, subtasks };
 }
 
 function todayRange() {
@@ -80,9 +83,52 @@ function useTodaySummary(goals: Goal[]) {
   return { goalsWithTasksDue, totalPendingTasks };
 }
 
+/** Collapsible section with chevron toggle */
+function Section({
+  label,
+  count,
+  defaultOpen = true,
+  children,
+}: {
+  label: string;
+  count?: number;
+  defaultOpen?: boolean;
+  children: React.ReactNode;
+}) {
+  const t = useTheme();
+  const [open, setOpen] = useState(defaultOpen);
+
+  return (
+    <View style={{ gap: open ? 4 : 0 }}>
+      <Pressable
+        onPress={() => setOpen((o) => !o)}
+        style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 8 }}
+      >
+        <Text style={[type.h3, { fontFamily: font.bold, color: t.textPrimary }]}>
+          {label}
+        </Text>
+        {count !== undefined && (
+          <Text style={[type.captionSmall, { color: t.textMuted, fontFamily: font.medium }]}>
+            {count}
+          </Text>
+        )}
+        <View style={{ marginLeft: 2 }}>
+          {open ? (
+            <Icons.chevronDown size={16} color={t.textMuted} />
+          ) : (
+            <Icons.chevronForward size={14} color={t.textMuted} />
+          )}
+        </View>
+      </Pressable>
+      {open && children}
+    </View>
+  );
+}
+
 export default function DashboardScreen() {
   const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
+  const t = useTheme();
   const { user } = useAuth();
   const [showAddGoalSheet, setShowAddGoalSheet] = useState(false);
   const { goals, isLoading, isError } = useGoalsList();
@@ -100,7 +146,6 @@ export default function DashboardScreen() {
 
   const handleCompleteNext = () => {
     if (!nextSubtask?.id) return;
-    // Optimistic: invalidate so goal detail can refetch; toggle is done in goal detail or we could call patch here
     queryClient.invalidateQueries({ queryKey: getGetGoalsGoalIdSubtasksQueryKey(firstGoalId) });
     queryClient.invalidateQueries({ queryKey: getGetGoalsQueryKey() });
     router.push(`/goal/${firstGoalId}`);
@@ -108,45 +153,27 @@ export default function DashboardScreen() {
 
   if (isLoading) {
     return (
-      <ScrollView
-        style={{ flex: 1, backgroundColor: colors.background.page }}
-        contentContainerStyle={{
-          flexGrow: 1,
-          justifyContent: "center",
-          alignItems: "center",
-          padding: spacing.page,
-          paddingTop: Math.max(insets.top, Platform.OS === "android" ? 28 : 0) + spacing.page,
-        }}
-        contentInsetAdjustmentBehavior="automatic"
-        showsVerticalScrollIndicator={false}
-      >
-        <Text style={[type.bodySmall, { color: colors.stone[600] }]}>Loading goals…</Text>
-      </ScrollView>
+      <ScreenBackground>
+        <View style={{ flex: 1, justifyContent: "center", alignItems: "center", padding: spacing.page }}>
+          <Text style={[type.bodySmall, { color: t.textSecondary }]}>Loading goals...</Text>
+        </View>
+      </ScreenBackground>
     );
   }
 
   if (isError) {
     return (
-      <ScrollView
-        style={{ flex: 1, backgroundColor: colors.background.page }}
-        contentContainerStyle={{
-          flexGrow: 1,
-          justifyContent: "center",
-          alignItems: "center",
-          padding: spacing.page,
-          paddingTop: Math.max(insets.top, Platform.OS === "android" ? 28 : 0) + spacing.page,
-        }}
-        contentInsetAdjustmentBehavior="automatic"
-        showsVerticalScrollIndicator={false}
-      >
-        <Text style={[type.bodySmall, { color: colors.stone[600], textAlign: "center" }]} selectable>
-          Could not load goals. Pull to retry.
-        </Text>
-      </ScrollView>
+      <ScreenBackground>
+        <View style={{ flex: 1, justifyContent: "center", alignItems: "center", padding: spacing.page }}>
+          <Text style={[type.bodySmall, { color: t.textSecondary, textAlign: "center" }]}>
+            Could not load goals. Pull to retry.
+          </Text>
+        </View>
+      </ScreenBackground>
     );
   }
 
-  const dayLabel = formatDay(new Date());
+  const dateLabel = formatDate(new Date());
 
   return (
     <ScreenBackground>
@@ -156,203 +183,148 @@ export default function DashboardScreen() {
           paddingHorizontal: spacing.page,
           paddingTop: Math.max(insets.top, Platform.OS === "android" ? 28 : 0) + 16,
           paddingBottom: safeArea.bottom + 100,
-          gap: 24,
-          zIndex: 1,
+          gap: 8,
         }}
         contentInsetAdjustmentBehavior="automatic"
         showsVerticalScrollIndicator={false}
       >
-        {/* Aether header */}
-        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 20 }}>
+        {/* Header — matches reference "My Day" / date / settings icon */}
+        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 16 }}>
           <View>
-            <Text
-              style={[
-                type.captionSmall,
-                {
-                  color: colors.orange[600],
-                  marginBottom: 5,
-                  letterSpacing: 2,
-                  fontFamily: font.semiBold,
-                  textTransform: "uppercase",
-                },
-              ]}
-              selectable
-            >
-              {dayLabel}
+            <Text style={[type.display, { color: t.textPrimary }]}>
+              Aether<Text style={{ color: t.accent }}>.</Text>
             </Text>
-            <Text
-              style={[
-                type.display,
-                { color: colors.stone[900] },
-              ]}
-              selectable
-            >
-              Aether<Text style={{ color: colors.orange[500] }}>.</Text>
+            <Text style={[type.bodySmall, { color: t.textSecondary, marginTop: 4 }]}>
+              {dateLabel}
             </Text>
           </View>
           <Pressable
             onPress={() => router.push("/(tabs)/profile")}
             style={({ pressed }) => ({
-              width: 44,
-              height: 44,
-              borderRadius: 22,
-              padding: 2,
-              backgroundColor: colors.paper.white,
-              borderWidth: 1,
-              borderColor: colors.stone[200],
+              width: 40,
+              height: 40,
+              borderRadius: 14,
+              backgroundColor: t.mode === "dark" ? "rgba(255,255,255,0.08)" : t.bgElevated,
+              borderWidth: t.mode === "dark" ? 0 : 1,
+              borderColor: t.separator,
               alignItems: "center",
               justifyContent: "center",
-              opacity: pressed ? 0.85 : 1,
-              shadowColor: "#000",
-              shadowOffset: { width: 0, height: 1 },
-              shadowOpacity: 0.04,
-              shadowRadius: 4,
-              elevation: 2,
+              opacity: pressed ? 0.7 : 1,
+              marginTop: 6,
             })}
           >
-            <View style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: colors.stone[100], alignItems: "center", justifyContent: "center" }}>
-              <Text style={[type.body, { fontFamily: font.bold, color: colors.stone[900] }]} selectable>
-                {user?.email?.slice(0, 2).toUpperCase() ?? "?"}
-              </Text>
-            </View>
+            <Icons.settings size={20} color={t.iconDefault} />
           </Pressable>
         </View>
 
         {/* Today strip */}
         <TodayStrip goalsWithTasksDue={goalsWithTasksDue} totalPendingTasks={totalPendingTasks} />
 
-        {/* What's next */}
-        <View style={{ gap: 12 }}>
-          <Text style={[type.captionSmall, { fontFamily: font.bold, color: colors.stone[500], letterSpacing: 1.5, textTransform: "uppercase" as const }]}>
-            {"What's next"}
-          </Text>
+        {/* What's next section */}
+        <Section label="What's next" defaultOpen={true}>
           <WhatsNextCard
-          title="What's next?"
-          taskTitle={nextSubtask?.title ?? ""}
-          taskGeneralDescription={nextSubtask?.general_description}
-          taskSteps={nextSubtask?.steps}
-          taskEstimatedDifficulty={nextSubtask?.estimated_difficulty}
-          goalName={goals.find((g) => g.id === firstGoalId)?.title ?? ""}
-          goalIcon={goals.find((g) => g.id === firstGoalId)?.icon}
-          onComplete={handleCompleteNext}
-          onSeeGoal={
-            firstGoalId
-              ? () =>
-                  router.push({
-                    pathname: "/goal/[id]",
-                    params: { id: firstGoalId, subtaskId: nextSubtask?.id ?? "" },
-                  })
-              : undefined
-          }
-          empty={!hasNextTask}
-          emptyMessage={hasGoals ? "All caught up for now" : "Add a goal to get started"}
+            taskTitle={nextSubtask?.title ?? ""}
+            taskGeneralDescription={nextSubtask?.general_description}
+            taskSteps={nextSubtask?.steps}
+            taskEstimatedDifficulty={nextSubtask?.estimated_difficulty}
+            goalName={goals.find((g) => g.id === firstGoalId)?.title ?? ""}
+            goalIcon={goals.find((g) => g.id === firstGoalId)?.icon}
+            onComplete={handleCompleteNext}
+            onSeeGoal={
+              firstGoalId
+                ? () =>
+                    router.push({
+                      pathname: "/goal/[id]",
+                      params: { id: firstGoalId, subtaskId: nextSubtask?.id ?? "" },
+                    })
+                : undefined
+            }
+            empty={!hasNextTask}
+            emptyMessage={hasGoals ? "All caught up for now" : "Add a goal to get started"}
           />
-        </View>
+        </Section>
 
-        {/* Active Goals */}
-        <View style={{ gap: 16 }}>
-          <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-            <Text style={[type.captionSmall, { fontFamily: font.bold, color: colors.stone[500], letterSpacing: 1.5, textTransform: "uppercase" as const }]}>
-              Active Goals
-            </Text>
-            <Text style={[type.captionSmall, { fontFamily: font.medium, color: colors.stone[400] }]}>
-              {goals.length} goal{goals.length !== 1 ? "s" : ""}
-            </Text>
-          </View>
+        {/* Active Goals section — collapsible like reference "Today" */}
+        <Section label="Active Goals" count={goals.length} defaultOpen={true}>
           {hasGoals ? (
-            <View style={{ gap: 16 }}>
-              {goals.map((g) => {
-                const isFirst = g.id === firstGoalId;
-                const completed = isFirst ? firstGoalCompleted : 0;
-                const total = isFirst ? firstGoalTotal : 0;
-                const targetYmd = g.target_date ?? "";
-                const today = new Date().toISOString().slice(0, 10);
-                const dueSoon =
-                  !!targetYmd &&
-                  targetYmd >= today &&
-                  (() => {
-                    const t = new Date(targetYmd).getTime();
-                    const d = new Date(today).getTime();
-                    return (t - d) / (24 * 60 * 60 * 1000) <= 3;
-                  })();
-                return (
-                  <GoalCard
-                    key={g.id}
-                    id={g.id ?? ""}
-                    title={g.title ?? ""}
-                    targetDate={g.target_date ?? ""}
-                    status={g.status ?? "active"}
-                    completedTasks={completed}
-                    totalTasks={total}
-                    icon={g.icon}
-                    dueSoon={dueSoon}
-                    primary={isFirst}
-                  />
-                );
-              })}
+            <View style={{ marginTop: 4 }}>
+              {goals.map((g) => (
+                <GoalCard
+                  key={g.id}
+                  id={g.id ?? ""}
+                  title={g.title ?? ""}
+                  targetDate={g.target_date ?? ""}
+                  status={g.status ?? "active"}
+                  completedTasks={0}
+                  totalTasks={0}
+                  icon={g.icon}
+                  dueSoon={false}
+                  primary={false}
+                />
+              ))}
             </View>
           ) : (
             <View
               style={{
                 paddingVertical: 32,
                 paddingHorizontal: 24,
-                backgroundColor: "rgba(255,255,255,0.5)",
-                borderRadius: radius.card,
-                borderCurve: "continuous",
+                backgroundColor: t.card,
+                borderRadius: 16,
                 borderWidth: 1,
-                borderColor: "rgba(255,255,255,0.9)",
+                borderColor: t.cardBorder,
                 alignItems: "center",
                 gap: 8,
               }}
             >
-              <Text style={[type.bodySmall, { fontFamily: font.semiBold, color: colors.stone[700], textAlign: "center" }]} selectable>
+              <Text style={[type.bodySmall, { fontFamily: font.semiBold, color: t.textPrimary, textAlign: "center" }]}>
                 No goals yet
               </Text>
-              <Text style={[type.caption, { color: colors.stone[400], textAlign: "center", lineHeight: 20 }]} selectable>
+              <Text style={[type.caption, { color: t.textMuted, textAlign: "center", lineHeight: 20 }]}>
                 Tap the + button and let AI help{"\n"}you plan your first goal.
               </Text>
             </View>
           )}
-        </View>
+        </Section>
       </ScrollView>
 
-      {/* FAB with ring */}
+      {/* Bottom bar — matches reference: back, lightbulb, + */}
       <View
         style={{
           position: "absolute",
-          right: spacing.page,
-          bottom: safeArea.bottom + 80,
-          padding: 2,
-          borderRadius: 26,
-          backgroundColor: colors.background.page,
-          borderWidth: 2,
-          borderColor: "rgba(255,255,255,0.9)",
-          shadowColor: "#000",
-          shadowOffset: { width: 0, height: 2 },
-          shadowOpacity: 0.06,
-          shadowRadius: 8,
-          elevation: 2,
+          bottom: 0,
+          left: 0,
+          right: 0,
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "space-around",
+          paddingTop: 12,
+          paddingBottom: Math.max(insets.bottom, safeArea.bottom),
+          paddingHorizontal: spacing.page,
+          backgroundColor: t.bg,
+          borderTopWidth: 1,
+          borderTopColor: t.separator,
         }}
+        className="absolute bottom-0 left-0 right-0 flex-row items-center justify-around p-4 pt-12 pb-safe-area-bottom px-page bg-bg border-t border-separator"
       >
         <Pressable
-          onPress={() => setShowAddGoalSheet(true)}
-          style={({ pressed }) => ({
-            width: 64,
-            height: 64,
-            borderRadius: 24,
-            borderCurve: "continuous",
-            backgroundColor: colors.stone[900],
-            alignItems: "center",
-            justifyContent: "center",
-            shadowColor: "#1c1917",
-            shadowOffset: { width: 0, height: 12 },
-            shadowOpacity: 0.35,
-            shadowRadius: 24,
-            elevation: 10,
-            transform: [{ scale: pressed ? 0.96 : 1 }],
-          })}
+          onPress={() => router.push("/(tabs)/profile")}
+          hitSlop={12}
+          style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1, padding: 8 })}
         >
-          <Icons.add size={28} color={colors.paper.white} />
+          <Icons.back size={22} color={t.iconDefault} />
+        </Pressable>
+        <Pressable
+          hitSlop={12}
+          style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1, padding: 8 })}
+        >
+          <Icons.focus size={22} color={t.iconMuted} />
+        </Pressable>
+        <Pressable
+          onPress={() => setShowAddGoalSheet(true)}
+          hitSlop={12}
+          style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1, padding: 8 })}
+        >
+          <Icons.add size={26} color={t.accent} />
         </Pressable>
       </View>
 

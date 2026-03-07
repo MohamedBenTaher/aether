@@ -21,6 +21,7 @@ import {
 import { getPushTokenAfterPermission } from "@/src/notifications/push-token";
 import { useQueryClient } from "@tanstack/react-query";
 import { colors, font, type, radius, safeArea, spacing } from "@/src/theme/tokens";
+import { useTheme } from "@/src/theme/useTheme";
 
 const NOTIFICATION_PREFS_QUERY_KEY = ["me", "notification-preferences"];
 
@@ -37,6 +38,7 @@ const HOURS = Array.from({ length: 24 }, (_, i) => i);
 const MINUTES = [0, 15, 30, 45];
 
 export default function NotificationsScreen() {
+  const t = useTheme();
   const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
   const [prefs, setPrefs] = useState<NotificationPrefs | null>(null);
@@ -124,7 +126,7 @@ export default function NotificationsScreen() {
         <Stack.Screen options={{ title: "Notifications", headerBackTitle: "Profile" }} />
         <ScreenBackground>
           <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-            <ActivityIndicator size="large" color={colors.orange[500]} />
+            <ActivityIndicator size="large" color={t.accent} />
           </View>
         </ScreenBackground>
       </>
@@ -147,15 +149,15 @@ export default function NotificationsScreen() {
             width: 40,
             height: 40,
             borderRadius: 20,
-            backgroundColor: "rgba(255,255,255,0.6)",
+            backgroundColor: t.card,
             borderWidth: 1,
-            borderColor: colors.stone[200],
+            borderColor: t.cardBorder,
             alignItems: "center",
             justifyContent: "center",
             opacity: pressed ? 0.8 : 1,
           })}
         >
-          <Icons.back size={20} color={colors.stone[900]} />
+          <Icons.back size={20} color={t.textPrimary} />
         </Pressable>
 
         <ScrollView
@@ -168,17 +170,17 @@ export default function NotificationsScreen() {
           contentInsetAdjustmentBehavior="automatic"
           showsVerticalScrollIndicator={false}
         >
-          <Text style={[type.h1, { color: colors.stone[900], marginBottom: 8 }]}>Notifications</Text>
-          <Text style={[type.bodySmall, { color: colors.stone[500], marginBottom: 24 }]}>
+          <Text style={[type.h1, { color: t.textPrimary, marginBottom: 8 }]}>Notifications</Text>
+          <Text style={[type.bodySmall, { color: t.textMuted, marginBottom: 24 }]}>
             One gentle nudge per day about your goals.
           </Text>
 
           <View
             style={{
-              backgroundColor: "rgba(255,255,255,0.8)",
+              backgroundColor: t.card,
               borderRadius: radius.cardLg,
               borderWidth: 1,
-              borderColor: colors.stone[100],
+              borderColor: t.cardBorder,
               overflow: "hidden",
             }}
           >
@@ -198,14 +200,14 @@ export default function NotificationsScreen() {
                   opacity: saving ? 0.7 : pressed ? 0.8 : 1,
                 })}
               >
-                <Text style={[type.body, { color: colors.stone[800] }]}>Daily reminder</Text>
+                <Text style={[type.body, { color: t.textPrimary }]}>Daily reminder</Text>
               </Pressable>
               <Switch
                 value={prefs.daily_reminder_enabled}
                 onValueChange={handleToggle}
                 disabled={saving}
-                trackColor={{ false: colors.stone[200], true: colors.orange[400] }}
-                thumbColor={colors.paper.white}
+                trackColor={{ false: t.separator, true: t.accent }}
+                thumbColor={t.bgElevated}
               />
             </View>
 
@@ -219,16 +221,16 @@ export default function NotificationsScreen() {
                   paddingVertical: 14,
                   paddingHorizontal: 16,
                   borderTopWidth: 1,
-                  borderTopColor: colors.stone[100],
-                  backgroundColor: pressed ? colors.stone[50] : "transparent",
+                  borderTopColor: t.separator,
+                  backgroundColor: pressed ? t.inputBg : "transparent",
                 })}
               >
-                <Text style={[type.caption, { color: colors.stone[600] }]}>Time</Text>
+                <Text style={[type.caption, { color: t.textSecondary }]}>Time</Text>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                  <Text style={[type.body, { fontFamily: font.semiBold, color: colors.stone[900] }]}>
+                  <Text style={[type.body, { fontFamily: font.semiBold, color: t.textPrimary }]}>
                     {prefs.daily_reminder_time}
                   </Text>
-                  <Icons.chevronForward size={16} color={colors.stone[400]} />
+                  <Icons.chevronForward size={16} color={t.textMuted} />
                 </View>
               </Pressable>
             )}
@@ -238,14 +240,14 @@ export default function NotificationsScreen() {
             <View
               style={{
                 marginTop: 24,
-                backgroundColor: "rgba(255,255,255,0.95)",
+                backgroundColor: t.bgElevated,
                 borderRadius: radius.cardLg,
                 borderWidth: 1,
-                borderColor: colors.stone[200],
+                borderColor: t.cardBorder,
                 padding: 20,
               }}
             >
-              <Text style={[type.labelSmall, { color: colors.stone[500], marginBottom: 12 }]}>
+              <Text style={[type.labelSmall, { color: t.textMuted, marginBottom: 12 }]}>
                 Pick a time (server time)
               </Text>
               <View style={{ flexDirection: "row", gap: 16 }}>
@@ -262,7 +264,7 @@ export default function NotificationsScreen() {
                         paddingVertical: 8,
                         paddingHorizontal: 12,
                         borderRadius: 8,
-                        backgroundColor: hour === h ? colors.orange[100] : pressed ? colors.stone[100] : "transparent",
+                        backgroundColor: hour === h ? t.accentMuted : pressed ? t.inputBg : "transparent",
                       })}
                     >
                       <Text
@@ -270,7 +272,7 @@ export default function NotificationsScreen() {
                           type.caption,
                           {
                             fontFamily: hour === h ? font.semiBold : font.regular,
-                            color: hour === h ? colors.orange[800] : colors.stone[700],
+                            color: hour === h ? t.accentSecondary : t.iconDefault,
                           },
                         ]}
                       >
@@ -293,7 +295,7 @@ export default function NotificationsScreen() {
                         paddingHorizontal: 12,
                         borderRadius: 8,
                         backgroundColor:
-                          minute === m ? colors.orange[100] : pressed ? colors.stone[100] : "transparent",
+                          minute === m ? t.accentMuted : pressed ? t.inputBg : "transparent",
                       })}
                     >
                       <Text
@@ -301,7 +303,7 @@ export default function NotificationsScreen() {
                           type.caption,
                           {
                             fontFamily: minute === m ? font.semiBold : font.regular,
-                            color: minute === m ? colors.orange[800] : colors.stone[700],
+                            color: minute === m ? t.accentSecondary : t.iconDefault,
                           },
                         ]}
                       >
@@ -315,7 +317,7 @@ export default function NotificationsScreen() {
                 onPress={() => setShowTimePicker(false)}
                 style={{ marginTop: 12, alignItems: "center" }}
               >
-                <Text style={[type.label, { color: colors.stone[500] }]}>Done</Text>
+                <Text style={[type.label, { color: t.textMuted }]}>Done</Text>
               </Pressable>
             </View>
           )}

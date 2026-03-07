@@ -13,6 +13,8 @@ export interface Goal {
   target_date?: string;
   status?: string;
   plan_id?: string;
+  /** Icon name from the app icon library. Added manually — update OpenAPI spec before regenerating. */
+  icon?: string;
   created_at?: string;
   updated_at?: string;
 }

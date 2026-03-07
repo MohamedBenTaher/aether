@@ -2,8 +2,10 @@ import { useEffect, useRef } from "react";
 import { Animated, Text, View } from "react-native";
 
 import { colors, font, type, spacing } from "@/src/theme/tokens";
+import { useTheme } from "@/src/theme/useTheme";
 
 export function GeneratingPlanBanner() {
+  const t = useTheme();
   const opacity = useRef(new Animated.Value(0.6)).current;
 
   useEffect(() => {
@@ -34,9 +36,9 @@ export function GeneratingPlanBanner() {
         gap: 10,
         paddingVertical: 14,
         paddingHorizontal: spacing.page,
-        backgroundColor: colors.stone[100],
+        backgroundColor: t.inputBg,
         borderBottomWidth: 1,
-        borderBottomColor: colors.stone[200],
+        borderBottomColor: t.separator,
       }}
     >
       <Animated.View
@@ -52,10 +54,10 @@ export function GeneratingPlanBanner() {
             width: 8,
             height: 8,
             borderRadius: 4,
-            backgroundColor: colors.orange[500],
+            backgroundColor: t.accent,
           }}
         />
-        <Text style={[type.caption, { fontFamily: font.semiBold, color: colors.stone[700] }]}>
+        <Text style={[type.caption, { fontFamily: font.semiBold, color: t.textSecondary }]}>
           Generating your plan…
         </Text>
       </Animated.View>

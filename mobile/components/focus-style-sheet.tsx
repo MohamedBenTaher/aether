@@ -3,6 +3,7 @@ import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { Icons } from "@/components/icons";
 import { FOCUS_RECIPES, type FocusRecipeId } from "@/src/theme/focus-recipes";
 import { colors, font, type, radius, spacing } from "@/src/theme/tokens";
+import { useTheme } from "@/src/theme/useTheme";
 
 export type FocusStyleSheetProps = {
   visible: boolean;
@@ -17,6 +18,7 @@ export function FocusStyleSheet({
   onSelect,
   onClose,
 }: FocusStyleSheetProps) {
+  const t = useTheme();
   if (!visible) return null;
 
   return (
@@ -31,7 +33,7 @@ export function FocusStyleSheet({
       >
         <Pressable
           style={{
-            backgroundColor: colors.paper.white,
+            backgroundColor: t.bgElevated,
             borderTopLeftRadius: radius.card,
             borderTopRightRadius: radius.card,
             borderCurve: "continuous",
@@ -43,15 +45,15 @@ export function FocusStyleSheet({
           onPress={(e) => e.stopPropagation()}
         >
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
-            <Text style={[type.caption, { fontSize: 18, fontFamily: font.bold, color: colors.ink[900] }]}>
+            <Text style={[type.caption, { fontSize: 18, fontFamily: font.bold, color: t.textPrimary }]}>
               Select focus style
             </Text>
             <Pressable onPress={onClose} hitSlop={12} style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
-              <Text style={[type.body, { color: colors.ink[600] }]}>Cancel</Text>
+              <Text style={[type.body, { color: t.textSecondary }]}>Cancel</Text>
             </Pressable>
           </View>
           {taskTitle ? (
-            <Text style={[type.caption, { color: colors.ink[600], marginBottom: 16 }]} numberOfLines={2} selectable>
+            <Text style={[type.caption, { color: t.textSecondary, marginBottom: 16 }]} numberOfLines={2} selectable>
               Task: “{taskTitle}”
             </Text>
           ) : null}
@@ -66,24 +68,24 @@ export function FocusStyleSheet({
                     alignItems: "center",
                     gap: 12,
                     padding: spacing.card,
-                    backgroundColor: colors.paper[50],
+                    backgroundColor: t.inputBg,
                     borderRadius: radius.card,
                     borderCurve: "continuous",
                     borderWidth: 1,
-                    borderColor: colors.paper[200],
+                    borderColor: t.cardBorder,
                     opacity: pressed ? 0.9 : 1,
                   })}
                 >
-                  <Icons.focus size={24} color={colors.ink[700]} />
+                  <Icons.focus size={24} color={t.iconDefault} />
                   <View style={{ flex: 1, minWidth: 0 }}>
-                    <Text style={[type.body, { fontFamily: font.semiBold, color: colors.ink[900] }]}>
+                    <Text style={[type.body, { fontFamily: font.semiBold, color: t.textPrimary }]}>
                       {recipe.label}
                     </Text>
-                    <Text style={[type.caption, { fontSize: 13, color: colors.ink[600], marginTop: 2 }]} selectable>
+                    <Text style={[type.caption, { fontSize: 13, color: t.textSecondary, marginTop: 2 }]} selectable>
                       {recipe.description}
                     </Text>
                   </View>
-                  <Icons.chevronDown size={20} color={colors.ink[600]} />
+                  <Icons.chevronDown size={20} color={t.iconDefault} />
                 </Pressable>
               ))}
             </View>

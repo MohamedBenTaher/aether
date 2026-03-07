@@ -4,6 +4,7 @@ import { useAuth } from "@/src/auth/auth-context";
 
 export default function IndexRedirect() {
   const { isAuthenticated, isLoading } = useAuth();
+  // verifyInstallation();
 
   if (isLoading) {
     return null;

@@ -1,7 +1,7 @@
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/preflight.css" layer(base);
 @import "tailwindcss/utilities.css";
-
+@import "nativewind/theme";
 /* ========== Aether design tokens (from .superdesign/DESIGN_CONTEXT.md) ========== */
 @layer theme {
   @theme {
@@ -23,7 +23,8 @@
     --radius-sm: 8px;
 
     /* Shadow — subtle soft shadow for cards */
-    --shadow-soft: 0 8px 24px rgba(0, 0, 0, 0.06), 0 2px 10px rgba(0, 0, 0, 0.06);
+    --shadow-soft:
+      0 8px 24px rgba(0, 0, 0, 0.06), 0 2px 10px rgba(0, 0, 0, 0.06);
 
     /* Spacing — page 24px, card content 16px */
     --spacing-page: 24px;

@@ -10,6 +10,7 @@ import { Icons } from "@/components/icons";
 import { getCheckoutUrl } from "@/src/api/me";
 import { useAuth } from "@/src/auth/auth-context";
 import { colors, font, type, radius, safeArea, spacing } from "@/src/theme/tokens";
+import { useTheme } from "@/src/theme/useTheme";
 
 type PlanId = "free" | "pro" | "premium";
 
@@ -65,27 +66,24 @@ function PlanCard({
   isLoading?: boolean;
   index: number;
 }) {
+  const t = useTheme();
   const hasCta = plan.cta && !isCurrentPlan;
   const isHighlighted = plan.highlighted ?? false;
   return (
     <Animated.View
       entering={FadeInDown.duration(300).easing(Easing.out(Easing.cubic)).delay(50 * index)}
       style={{
-        backgroundColor: isHighlighted ? "rgba(255,255,255,0.65)" : "rgba(255,255,255,0.5)",
+        backgroundColor: t.card,
         borderRadius: radius.card,
         borderCurve: "continuous",
         borderWidth: 1,
-        borderColor: isHighlighted ? colors.orange[400] : "rgba(255,255,255,0.8)",
+        borderColor: isHighlighted ? t.accentBorder : t.cardBorder,
         padding: spacing.card,
-        shadowColor: "#000",
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.05,
-        shadowRadius: 20,
-        elevation: 2,
+        ...t.shadow,
       }}
     >
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
-        <Text style={[type.h2, { color: colors.stone[900] }]} selectable>
+        <Text style={[type.h2, { color: t.textPrimary }]} selectable>
           {plan.name}
         </Text>
         {isCurrentPlan ? (
@@ -93,32 +91,32 @@ function PlanCard({
             style={{
               paddingHorizontal: 10,
               paddingVertical: 4,
-              backgroundColor: colors.orange[100],
+              backgroundColor: t.accentMuted,
               borderRadius: radius.full,
             }}
           >
-            <Text style={[type.captionSmall, { fontFamily: font.semiBold, color: colors.orange[600] }]}>
+            <Text style={[type.captionSmall, { fontFamily: font.semiBold, color: t.accentSecondary }]}>
               Your plan
             </Text>
           </View>
         ) : null}
       </View>
       <View style={{ flexDirection: "row", alignItems: "baseline", gap: 4, marginBottom: 8 }}>
-        <Text style={[type.h1, { fontFamily: font.bold, color: colors.stone[900], fontVariant: ["tabular-nums"] as const }]} selectable>
+        <Text style={[type.h1, { fontFamily: font.bold, color: t.textPrimary, fontVariant: ["tabular-nums"] as const }]} selectable>
           {plan.price}
         </Text>
-        <Text style={[type.caption, { color: colors.stone[600] }]} selectable>
+        <Text style={[type.caption, { color: t.textSecondary }]} selectable>
           / {plan.period}
         </Text>
       </View>
-      <Text style={[type.caption, { color: colors.stone[600], marginBottom: 12 }]} selectable>
+      <Text style={[type.caption, { color: t.textSecondary, marginBottom: 12 }]} selectable>
         {plan.description}
       </Text>
       <View style={{ gap: 8 }}>
         {plan.features.map((f) => (
           <View key={f} style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-            <Icons.checkmark size={16} color={isHighlighted ? colors.orange[500] : colors.stone[600]} />
-            <Text style={[type.caption, { color: colors.stone[700] }]} selectable>
+            <Icons.checkmark size={16} color={isHighlighted ? t.accent : t.textSecondary} />
+            <Text style={[type.caption, { color: t.iconDefault }]} selectable>
               {f}
             </Text>
           </View>
@@ -133,7 +131,7 @@ function PlanCard({
             paddingVertical: 14,
             alignItems: "center",
             justifyContent: "center",
-            backgroundColor: isHighlighted ? colors.orange[500] : colors.stone[900],
+            backgroundColor: isHighlighted ? t.accent : t.textPrimary,
             borderRadius: radius.button,
             borderCurve: "continuous",
             opacity: isLoading ? 0.7 : pressed ? 0.9 : 1,
@@ -141,9 +139,9 @@ function PlanCard({
           })}
         >
           {isLoading ? (
-            <ActivityIndicator size="small" color={colors.paper.white} />
+            <ActivityIndicator size="small" color={t.bgElevated} />
           ) : (
-            <Text style={[type.body, { fontFamily: font.semiBold, color: colors.paper.white }]}>{plan.cta}</Text>
+            <Text style={[type.body, { fontFamily: font.semiBold, color: t.bgElevated }]}>{plan.cta}</Text>
           )}
         </Pressable>
       ) : null}
@@ -152,6 +150,7 @@ function PlanCard({
 }
 
 export default function PricingScreen() {
+  const t = useTheme();
   const { user, refreshUser } = useAuth();
   const currentTier = (user?.tier ?? "free").toLowerCase();
   const currentPlanId: PlanId = currentTier === "premium" ? "premium" : currentTier === "pro" ? "pro" : "free";
@@ -206,13 +205,13 @@ export default function PricingScreen() {
         showsVerticalScrollIndicator={false}
       >
         <Animated.View entering={FadeInDown.duration(280).easing(Easing.out(Easing.cubic))}>
-          <Text style={[type.label, { color: colors.orange[600], marginBottom: 4, letterSpacing: 2 }]} selectable>
+          <Text style={[type.label, { color: t.accentSecondary, marginBottom: 4, letterSpacing: 2 }]} selectable>
             PLANS
           </Text>
-          <Text style={[type.display, { color: colors.stone[900], marginBottom: 8 }]} selectable>
-            Pricing<Text style={{ color: colors.orange[400] }}>.</Text>
+          <Text style={[type.display, { color: t.textPrimary, marginBottom: 8 }]} selectable>
+            Pricing<Text style={{ color: t.accent }}>.</Text>
           </Text>
-          <Text style={[type.bodySmall, { color: colors.stone[600] }]} selectable>
+          <Text style={[type.bodySmall, { color: t.textSecondary }]} selectable>
             Choose the plan that fits you. Upgrade or change anytime.
           </Text>
         </Animated.View>

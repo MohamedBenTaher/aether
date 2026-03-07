@@ -2,6 +2,7 @@ import { Modal, Pressable, Text, View } from "react-native";
 
 import { Icons } from "@/components/icons";
 import { colors, font, type, radius, spacing } from "@/src/theme/tokens";
+import { useTheme } from "@/src/theme/useTheme";
 
 export type DifficultyFeedback = "easy" | "just_right" | "too_difficult";
 
@@ -24,6 +25,7 @@ export function TaskSentimentModal({
   onSelect,
   onClose,
 }: TaskSentimentModalProps) {
+  const t = useTheme();
   if (!visible) return null;
 
   return (
@@ -42,7 +44,7 @@ export function TaskSentimentModal({
           style={{
             width: "100%",
             maxWidth: 340,
-            backgroundColor: colors.paper.white,
+            backgroundColor: t.bgElevated,
             borderRadius: radius.card,
             borderCurve: "continuous",
             padding: spacing.page,
@@ -51,12 +53,12 @@ export function TaskSentimentModal({
           }}
           onPress={(e) => e.stopPropagation()}
         >
-          <Text style={[type.caption, { fontSize: 18, fontFamily: font.bold, color: colors.ink[900] }]}>
+          <Text style={[type.caption, { fontSize: 18, fontFamily: font.bold, color: t.textPrimary }]}>
             How was this task?
           </Text>
           {taskTitle ? (
             <Text
-              style={[type.caption, { color: colors.ink[600] }]}
+              style={[type.caption, { color: t.textSecondary }]}
               numberOfLines={2}
               selectable
             >
@@ -74,16 +76,16 @@ export function TaskSentimentModal({
                   justifyContent: "space-between",
                   paddingVertical: 14,
                   paddingHorizontal: 16,
-                  backgroundColor: colors.paper[50],
+                  backgroundColor: t.inputBg,
                   borderRadius: radius.button,
                   borderCurve: "continuous",
                   opacity: pressed ? 0.9 : 1,
                 })}
               >
-                <Text style={[type.body, { fontFamily: font.medium, color: colors.ink[900] }]}>
+                <Text style={[type.body, { fontFamily: font.medium, color: t.textPrimary }]}>
                   {opt.label}
                 </Text>
-                <Icons.chevronDown size={18} color={colors.ink[600]} />
+                <Icons.chevronDown size={18} color={t.iconDefault} />
               </Pressable>
             ))}
           </View>
@@ -91,7 +93,7 @@ export function TaskSentimentModal({
             onPress={onClose}
             style={{ paddingVertical: 10, alignItems: "center" }}
           >
-            <Text style={[type.bodySmall, { color: colors.ink[600] }]}>Cancel</Text>
+            <Text style={[type.bodySmall, { color: t.textSecondary }]}>Cancel</Text>
           </Pressable>
         </Pressable>
       </Pressable>

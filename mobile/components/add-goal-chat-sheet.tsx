@@ -24,6 +24,7 @@ import { getGoalIcon, Icons } from "@/components/icons";
 import { useQueryClient } from "@tanstack/react-query";
 import { getGetGoalsQueryKey, getGetGoalsGoalIdSubtasksQueryKey } from "@/src/api/api";
 import { colors, font, type, radius, safeArea, spacing } from "@/src/theme/tokens";
+import { useTheme } from "@/src/theme/useTheme";
 
 const { height: SCREEN_HEIGHT } = Dimensions.get("window");
 const SHEET_HEIGHT = Math.min(SCREEN_HEIGHT * 0.82, 640);
@@ -57,24 +58,22 @@ export type AddGoalChatSheetProps = {
 const DRAG_CLOSE_THRESHOLD = 120;
 const VELOCITY_CLOSE_THRESHOLD = 0.4;
 
-// Markdown styles
-const markdownBase = {
-  body: { ...type.bodySmall, fontSize: 15, lineHeight: 22 },
-  strong: { fontFamily: font.bold },
-};
-
-const userMarkdown = {
-  ...markdownBase,
-  body: { ...markdownBase.body, color: colors.paper.white },
-};
-
-const assistantMarkdown = {
-  ...markdownBase,
-  body: { ...markdownBase.body, color: colors.ink[900] },
-};
-
 export function AddGoalChatSheet({ visible, onClose, onGoalCreated }: AddGoalChatSheetProps) {
+  const t = useTheme();
   const queryClient = useQueryClient();
+
+  const markdownBase = {
+    body: { ...type.bodySmall, fontSize: 15, lineHeight: 22 },
+    strong: { fontFamily: font.bold },
+  };
+  const userMarkdown = {
+    ...markdownBase,
+    body: { ...markdownBase.body, color: t.bgElevated },
+  };
+  const assistantMarkdown = {
+    ...markdownBase,
+    body: { ...markdownBase.body, color: t.textPrimary },
+  };
   const scrollRef = useRef<ScrollView>(null);
   const translateY = useRef(new Animated.Value(SHEET_HEIGHT)).current;
 
@@ -425,7 +424,7 @@ export function AddGoalChatSheet({ visible, onClose, onGoalCreated }: AddGoalCha
         >
           <Animated.View
             style={{
-              backgroundColor: colors.paper.white,
+              backgroundColor: t.bgElevated,
               borderTopLeftRadius: radius.card,
               borderTopRightRadius: radius.card,
               minHeight: 280,
@@ -440,7 +439,7 @@ export function AddGoalChatSheet({ visible, onClose, onGoalCreated }: AddGoalCha
                 paddingVertical: 16,
                 paddingHorizontal: 24,
                 borderBottomWidth: 1,
-                borderBottomColor: colors.paper[200],
+                borderBottomColor: t.separator,
               }}
               {...panResponder.panHandlers}
             >
@@ -449,10 +448,10 @@ export function AddGoalChatSheet({ visible, onClose, onGoalCreated }: AddGoalCha
                     width: 40,
                     height: 4,
                     borderRadius: 2,
-                    backgroundColor: colors.paper[200],
+                    backgroundColor: t.separator,
                   }}
                 />
-                <Text style={[type.h3, { color: colors.ink[900], marginTop: 12 }]}>
+                <Text style={[type.h3, { color: t.textPrimary, marginTop: 12 }]}>
                   New goal
                 </Text>
               </View>
@@ -481,7 +480,7 @@ export function AddGoalChatSheet({ visible, onClose, onGoalCreated }: AddGoalCha
                         borderRadius: radius.button,
                         borderCurve: "continuous",
                         backgroundColor:
-                          msg.role === "user" ? colors.ink[900] : colors.paper[100],
+                          msg.role === "user" ? t.textPrimary : t.inputBg,
                       }}
                     >
                       <Markdown
@@ -499,8 +498,8 @@ export function AddGoalChatSheet({ visible, onClose, onGoalCreated }: AddGoalCha
                         borderRadius: radius.card,
                         borderCurve: "continuous",
                         borderWidth: 1,
-                        borderColor: colors.paper[200],
-                        backgroundColor: colors.paper.white,
+                        borderColor: t.cardBorder,
+                        backgroundColor: t.bgElevated,
                         overflow: "hidden",
                         shadowColor: "#000",
                         shadowOffset: { width: 0, height: 2 },
@@ -516,26 +515,26 @@ export function AddGoalChatSheet({ visible, onClose, onGoalCreated }: AddGoalCha
                               width: 40,
                               height: 40,
                               borderRadius: 12,
-                              backgroundColor: colors.orange[50],
+                              backgroundColor: t.accentMuted,
                               alignItems: "center",
                               justifyContent: "center",
                             }}
                           >
                             {(() => {
                               const GoalIcon = getGoalIcon(draft.goal_icon);
-                              return <GoalIcon size={20} color={colors.orange[600]} />;
+                              return <GoalIcon size={20} color={t.accentSecondary} />;
                             })()}
                           </View>
                           <View style={{ flex: 1, minWidth: 0 }}>
                             <Text
-                              style={[type.body, { fontFamily: font.semiBold, color: colors.ink[900] }]}
+                              style={[type.body, { fontFamily: font.semiBold, color: t.textPrimary }]}
                               numberOfLines={2}
                               selectable
                             >
                               {(draft.goal_title && draft.goal_title.trim() !== "" ? draft.goal_title : draft.goal_description).trim()}
                             </Text>
                             <Text
-                              style={[type.captionSmall, { color: colors.ink[600], marginTop: 2 }]}
+                              style={[type.captionSmall, { color: t.textSecondary, marginTop: 2 }]}
                               selectable
                             >
                               {draft.target_date_resolved
@@ -550,28 +549,28 @@ export function AddGoalChatSheet({ visible, onClose, onGoalCreated }: AddGoalCha
                         </View>
 
                         {/* Plan Preview */}
-                        <View style={{ marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.stone[100] }}>
-                          <Text style={[type.label, { color: colors.stone[500], marginBottom: 8 }]}>MILESTONES</Text>
+                        <View style={{ marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: t.separator }}>
+                          <Text style={[type.label, { color: t.textMuted, marginBottom: 8 }]}>MILESTONES</Text>
                           {previewLoading ? (
                             <View style={{ gap: 8 }}>
-                              <View style={{ height: 16, width: "70%", backgroundColor: colors.stone[100], borderRadius: 4 }} />
-                              <View style={{ height: 16, width: "50%", backgroundColor: colors.stone[100], borderRadius: 4 }} />
-                              <View style={{ height: 16, width: "60%", backgroundColor: colors.stone[100], borderRadius: 4 }} />
+                              <View style={{ height: 16, width: "70%", backgroundColor: t.separator, borderRadius: 4 }} />
+                              <View style={{ height: 16, width: "50%", backgroundColor: t.separator, borderRadius: 4 }} />
+                              <View style={{ height: 16, width: "60%", backgroundColor: t.separator, borderRadius: 4 }} />
                             </View>
                           ) : planPreview && planPreview.length > 0 ? (
                             <View style={{ gap: 8 }}>
                               {planPreview.slice(0, 3).map((s, i) => (
                                 <View key={i} style={{ flexDirection: "row", gap: 8 }}>
-                                  <Text style={[type.caption, { color: colors.orange[500], fontFamily: font.bold }]}>{i + 1}.</Text>
-                                  <Text style={[type.caption, { color: colors.stone[700], flex: 1 }]} numberOfLines={1}>{s.title}</Text>
+                                  <Text style={[type.caption, { color: t.accent, fontFamily: font.bold }]}>{i + 1}.</Text>
+                                  <Text style={[type.caption, { color: t.textSecondary, flex: 1 }]} numberOfLines={1}>{s.title}</Text>
                                 </View>
                               ))}
                               {planPreview.length > 3 && (
-                                <Text style={[type.captionSmall, { color: colors.stone[400], marginTop: 2 }]}>+ {planPreview.length - 3} more</Text>
+                                <Text style={[type.captionSmall, { color: t.textMuted, marginTop: 2 }]}>+ {planPreview.length - 3} more</Text>
                               )}
                             </View>
                           ) : (
-                            <Text style={[type.caption, { color: colors.stone[400], fontStyle: "italic" }]}>Generating plan...</Text>
+                            <Text style={[type.caption, { color: t.textMuted, fontStyle: "italic" }]}>Generating plan...</Text>
                           )}
                         </View>
                       </View>
@@ -584,13 +583,13 @@ export function AddGoalChatSheet({ visible, onClose, onGoalCreated }: AddGoalCha
                           paddingVertical: 14,
                           borderRadius: 20,
                           borderCurve: "continuous",
-                          backgroundColor: colors.ink[900],
+                          backgroundColor: t.textPrimary,
                           alignItems: "center",
                           justifyContent: "center",
                           opacity: isCreating ? 0.7 : pressed ? 0.9 : 1,
                         })}
                       >
-                        <Text style={[type.caption, { fontFamily: font.bold, color: colors.paper.white, letterSpacing: 1 }]}>
+                        <Text style={[type.caption, { fontFamily: font.bold, color: t.bgElevated, letterSpacing: 1 }]}>
                           CREATE PLAN
                         </Text>
                       </Pressable>
@@ -613,19 +612,19 @@ export function AddGoalChatSheet({ visible, onClose, onGoalCreated }: AddGoalCha
                     value={inputText}
                     onChangeText={setInputText}
                     placeholder="e.g. Ship my app, in 2 hours"
-                    placeholderTextColor={colors.ink[600]}
+                    placeholderTextColor={t.inputPlaceholder}
                     style={[
                       type.body,
                       {
                         flex: 1,
                         paddingHorizontal: 16,
                         paddingVertical: 12,
-                        backgroundColor: colors.paper[50],
+                        backgroundColor: t.inputBg,
                         borderRadius: radius.button,
                         borderCurve: "continuous",
                         borderWidth: 1,
-                        borderColor: colors.paper[200],
-                        color: colors.ink[900],
+                        borderColor: t.inputBorder,
+                        color: t.textPrimary,
                         maxHeight: 100,
                       },
                     ]}
@@ -642,20 +641,20 @@ export function AddGoalChatSheet({ visible, onClose, onGoalCreated }: AddGoalCha
                       height: 48,
                       borderRadius: 24,
                       borderCurve: "continuous",
-                      backgroundColor: colors.ink[900],
+                      backgroundColor: t.textPrimary,
                       alignItems: "center",
                       justifyContent: "center",
                       opacity: inputText.trim() ? (pressed ? 0.9 : 1) : 0.4,
                     })}
                   >
-                    <Icons.send color={colors.paper.white} size={20} />
+                    <Icons.send color={t.bgElevated} size={20} />
                   </Pressable>
                 </View>
               )}
 
               {isCreating && (
                 <View style={{ paddingHorizontal: spacing.page, paddingTop: 8 }}>
-                  <Text style={[type.bodySmall, { color: colors.ink[600] }]}>
+                  <Text style={[type.bodySmall, { color: t.textSecondary }]}>
                     Creating your goal…
                   </Text>
                 </View>

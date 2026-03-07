@@ -23,15 +23,16 @@ import {
 } from "@/src/api/api";
 import { useQueryClient } from "@tanstack/react-query";
 import { getGetGoalsGoalIdSubtasksQueryKey, getGetGoalsIdQueryKey, getGetGoalsQueryKey } from "@/src/api/api";
-import { colors, font, type, radius, safeArea, spacing } from "@/src/theme/tokens";
+import { colors, font, type, radius, safeArea, shadow, spacing } from "@/src/theme/tokens";
+import { useTheme } from "@/src/theme/useTheme";
 
 const MAX_TITLE_LENGTH = 52;
 
 /** Returns a short title for the hero; full title for modals/tooltips. */
 function shortTitle(full: string): { short: string; isTruncated: boolean } {
-  const t = full.trim();
-  if (t.length <= MAX_TITLE_LENGTH) return { short: t, isTruncated: false };
-  const cut = t.slice(0, MAX_TITLE_LENGTH);
+  const trimmed = full.trim();
+  if (trimmed.length <= MAX_TITLE_LENGTH) return { short: trimmed, isTruncated: false };
+  const cut = trimmed.slice(0, MAX_TITLE_LENGTH);
   const lastSpace = cut.lastIndexOf(" ");
   const short = lastSpace > 24 ? cut.slice(0, lastSpace) : cut;
   return { short: short.trim() + "…", isTruncated: true };
@@ -39,6 +40,7 @@ function shortTitle(full: string): { short: string; isTruncated: boolean } {
 
 export default function GoalDetailScreen() {
   const insets = useSafeAreaInsets();
+  const t = useTheme();
   const { id, generating, subtaskId } = useLocalSearchParams<{ id: string; generating?: string; subtaskId?: string }>();
   const goalId = id ?? "";
   const isGenerating = generating === "1";
@@ -212,7 +214,7 @@ export default function GoalDetailScreen() {
           contentInsetAdjustmentBehavior="automatic"
           showsVerticalScrollIndicator={false}
         >
-          <Text style={[type.bodySmall, { color: colors.stone[600] }]} selectable>Invalid goal</Text>
+          <Text style={[type.bodySmall, { color: t.textMuted }]} selectable>Invalid goal</Text>
           </ScrollView>
         </ScreenBackground>
       </>
@@ -230,7 +232,7 @@ export default function GoalDetailScreen() {
           contentInsetAdjustmentBehavior="automatic"
           showsVerticalScrollIndicator={false}
         >
-          <Text style={[type.bodySmall, { color: colors.stone[600] }]} selectable>
+          <Text style={[type.bodySmall, { color: t.textMuted }]} selectable>
             {goalLoading ? "Loading…" : "Could not load goal."}
           </Text>
           </ScrollView>
@@ -250,9 +252,9 @@ export default function GoalDetailScreen() {
   const today = new Date().toISOString().slice(0, 10);
   let daysLeft: number | null = null;
   if (targetYmd) {
-    const t = new Date(targetYmd + "T12:00:00Z").getTime();
-    const d = new Date(today + "T12:00:00Z").getTime();
-    daysLeft = Math.ceil((t - d) / (24 * 60 * 60 * 1000));
+    const targetMs = new Date(targetYmd + "T12:00:00Z").getTime();
+    const todayMs = new Date(today + "T12:00:00Z").getTime();
+    daysLeft = Math.ceil((targetMs - todayMs) / (24 * 60 * 60 * 1000));
   }
   const dueLine =
     daysLeft === null
@@ -291,15 +293,14 @@ export default function GoalDetailScreen() {
             paddingHorizontal: spacing.page,
             paddingTop: insets.top + 16,
             paddingBottom: 24,
-            // backgroundColor: colors.background.page,
             borderBottomWidth: 1,
-            borderBottomColor: colors.stone[100],
+            borderBottomColor: t.separator,
           }}
         >
           <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
             <Pressable onPress={() => router.back()} style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
-              <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: "rgba(255,255,255,0.6)", borderWidth: 1, borderColor: colors.stone[200], alignItems: "center", justifyContent: "center" }}>
-                <Icons.back size={20} color={colors.stone[900]} />
+              <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: t.mode === "dark" ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.6)", borderWidth: 1, borderColor: t.cardBorder, alignItems: "center", justifyContent: "center" }}>
+                <Icons.back size={20} color={t.textPrimary} />
               </View>
             </Pressable>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
@@ -328,18 +329,18 @@ export default function GoalDetailScreen() {
                   width: 40,
                   height: 40,
                   borderRadius: 20,
-                  backgroundColor: "rgba(255,255,255,0.6)",
+                  backgroundColor: t.mode === "dark" ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.6)",
                   borderWidth: 1,
-                  borderColor: colors.stone[200],
+                  borderColor: t.cardBorder,
                   alignItems: "center",
                   justifyContent: "center",
                   opacity: pressed ? 0.7 : 1,
                 })}
               >
                 {isEditMode ? (
-                  <Icons.checkmark size={22} color={colors.stone[700]} />
+                  <Icons.checkmark size={22} color={t.iconDefault} />
                 ) : (
-                  <Icons.pencil size={20} color={colors.stone[600]} />
+                  <Icons.pencil size={20} color={t.iconMuted} />
                 )}
               </Pressable>
               <Pressable
@@ -348,15 +349,15 @@ export default function GoalDetailScreen() {
                   width: 40,
                   height: 40,
                   borderRadius: 20,
-                  backgroundColor: "rgba(255,255,255,0.6)",
+                  backgroundColor: t.mode === "dark" ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.6)",
                   borderWidth: 1,
-                  borderColor: colors.stone[200],
+                  borderColor: t.cardBorder,
                   alignItems: "center",
                   justifyContent: "center",
                   opacity: pressed ? 0.7 : 1,
                 })}
               >
-                <Icons.trash size={20} color={colors.stone[600]} />
+                <Icons.trash size={20} color={t.iconMuted} />
               </Pressable>
             </View>
           </View>
@@ -370,7 +371,7 @@ export default function GoalDetailScreen() {
                 backgroundColor: colors.stone[900],
                 alignItems: "center",
                 justifyContent: "center",
-                ...shadow.lifted,
+                ...(t.mode === "dark" ? {} : shadow.lifted),
                 flexShrink: 0,
               }}
             >
@@ -388,14 +389,14 @@ export default function GoalDetailScreen() {
                     }
                   }}
                   placeholder="Goal title"
-                  placeholderTextColor={colors.stone[400]}
+                  placeholderTextColor={t.inputPlaceholder}
                   style={[
                     type.h1,
                     {
                       fontFamily: font.bold,
                       fontSize: 24,
                       letterSpacing: -0.4,
-                      color: colors.stone[900],
+                      color: t.textPrimary,
                       marginBottom: 4,
                       paddingVertical: 0,
                     },
@@ -411,7 +412,7 @@ export default function GoalDetailScreen() {
                       fontFamily: font.bold,
                       fontSize: 24,
                       letterSpacing: -0.4,
-                      color: colors.stone[900],
+                      color: t.textPrimary,
                       marginBottom: 6,
                       lineHeight: 30,
                     },
@@ -430,8 +431,8 @@ export default function GoalDetailScreen() {
                       paddingHorizontal: 8,
                       paddingVertical: 3,
                       backgroundColor: daysLeft !== null && daysLeft <= 3
-                        ? colors.accent.pill as string
-                        : colors.stone[100],
+                        ? t.accentMuted
+                        : t.separator,
                       borderRadius: 8,
                     }}
                   >
@@ -440,7 +441,7 @@ export default function GoalDetailScreen() {
                         type.captionSmall,
                         {
                           fontFamily: font.semiBold,
-                          color: daysLeft !== null && daysLeft <= 3 ? colors.orange[600] : colors.stone[500],
+                          color: daysLeft !== null && daysLeft <= 3 ? t.accentSecondary : t.textMuted,
                           letterSpacing: 0.2,
                         },
                       ]}
@@ -451,7 +452,7 @@ export default function GoalDetailScreen() {
                   </View>
                 ) : null}
                 {totalCount > 0 && (
-                  <Text style={[type.captionSmall, { color: colors.stone[400], fontFamily: font.medium }]} selectable>
+                  <Text style={[type.captionSmall, { color: t.textMuted, fontFamily: font.medium }]} selectable>
                     {completedCount}/{totalCount} tasks
                   </Text>
                 )}
@@ -463,11 +464,11 @@ export default function GoalDetailScreen() {
           {totalCount > 0 && (
             <View style={{ marginBottom: contextLine ? 12 : 0 }}>
               <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-                <Text style={[type.captionSmall, { fontFamily: font.bold, color: colors.orange[600], letterSpacing: 0.5 }]}>
+                <Text style={[type.captionSmall, { fontFamily: font.bold, color: t.accentSecondary, letterSpacing: 0.5 }]}>
                   {Math.round(pct * 100)}% COMPLETE
                 </Text>
                 {contextLine ? (
-                  <Text style={[type.captionSmall, { color: colors.stone[400], fontFamily: font.medium }]} selectable numberOfLines={1}>
+                  <Text style={[type.captionSmall, { color: t.textMuted, fontFamily: font.medium }]} selectable numberOfLines={1}>
                     {contextLine}
                   </Text>
                 ) : null}
@@ -476,7 +477,7 @@ export default function GoalDetailScreen() {
                 style={{
                   height: 5,
                   width: "100%",
-                  backgroundColor: colors.stone[100],
+                  backgroundColor: t.separator,
                   borderRadius: radius.full,
                   overflow: "hidden",
                 }}
@@ -485,7 +486,7 @@ export default function GoalDetailScreen() {
                   style={{
                     height: "100%",
                     width: `${Math.round(pct * 100)}%`,
-                    backgroundColor: colors.orange[500],
+                    backgroundColor: t.accent,
                     borderRadius: radius.full,
                   }}
                 />
@@ -504,7 +505,7 @@ export default function GoalDetailScreen() {
           }}
         >
           <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-            <Text style={[type.captionSmall, { fontFamily: font.bold, color: colors.stone[500], letterSpacing: 1.5, textTransform: "uppercase" as const }]}>Tasks</Text>
+            <Text style={[type.captionSmall, { fontFamily: font.bold, color: t.textMuted, letterSpacing: 1.5, textTransform: "uppercase" as const }]}>Tasks</Text>
             <Pressable
               onPress={() => setShowUpdatePlanSheet(true)}
               style={({ pressed }) => ({
@@ -514,12 +515,12 @@ export default function GoalDetailScreen() {
                 paddingVertical: 8,
                 paddingHorizontal: 12,
                 borderRadius: 10,
-                backgroundColor: colors.stone[100],
+                backgroundColor: t.mode === "dark" ? "rgba(255,255,255,0.08)" : t.separator,
                 opacity: pressed ? 0.8 : 1,
               })}
             >
-              <Icons.pencil size={16} color={colors.stone[600]} />
-              <Text style={[type.caption, { fontFamily: font.semiBold, color: colors.stone[700] }]}>
+              <Icons.pencil size={16} color={t.iconMuted} />
+              <Text style={[type.caption, { fontFamily: font.semiBold, color: t.textSecondary }]}>
                 {subtasks.length === 0 ? "Add plan" : "Update plan"}
               </Text>
             </Pressable>
@@ -527,19 +528,19 @@ export default function GoalDetailScreen() {
           {isGenerating && (subtasksLoading || subtasks.length === 0) ? (
             <SubtaskSkeletons />
           ) : subtasksLoading ? (
-            <Text style={[type.bodySmall, { color: colors.stone[600] }]}>Loading…</Text>
+            <Text style={[type.bodySmall, { color: t.textMuted }]}>Loading…</Text>
           ) : subtasks.length === 0 ? (
             <View
               style={{
                 padding: spacing.card,
-                backgroundColor: "rgba(255,255,255,0.6)",
+                backgroundColor: t.card,
                 borderRadius: radius.card,
                 borderCurve: "continuous",
                 borderWidth: 1,
-                borderColor: colors.stone[100],
+                borderColor: t.cardBorder,
               }}
             >
-              <Text style={[type.bodySmall, { color: colors.stone[600] }]} selectable>
+              <Text style={[type.bodySmall, { color: t.textSecondary }]} selectable>
                 No subtasks yet. Tap "Add plan" above to create a plan with the assistant.
               </Text>
             </View>
