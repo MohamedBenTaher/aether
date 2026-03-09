@@ -1,0 +1,4 @@
+-- SQLite doesn't support DROP COLUMN until 3.35; recreate table if needed, or leave columns
+-- For simplicity we leave columns and document rollback as manual if required.
+-- ALTER TABLE subtasks DROP COLUMN scheduled_date;
+-- ALTER TABLE subtasks DROP COLUMN scheduled_start_minutes;

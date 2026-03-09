@@ -46,7 +46,7 @@ func main() {
 	}
 	defer db.Close()
 
-	for _, name := range []string{"migrations/001_initial.up.sql", "migrations/002_difficulty_feedback.up.sql", "migrations/003_subtask_duration.up.sql", "migrations/004_goal_description.up.sql", "migrations/005_goal_title_full.up.sql", "migrations/006_subtask_general_description_steps.up.sql", "migrations/007_subtask_estimated_difficulty.up.sql", "migrations/008_goal_soft_delete.up.sql", "migrations/009_notification_prefs.up.sql", "migrations/010_goal_icon.up.sql"} {
+	for _, name := range []string{"migrations/001_initial.up.sql", "migrations/002_difficulty_feedback.up.sql", "migrations/003_subtask_duration.up.sql", "migrations/004_goal_description.up.sql", "migrations/005_goal_title_full.up.sql", "migrations/006_subtask_general_description_steps.up.sql", "migrations/007_subtask_estimated_difficulty.up.sql", "migrations/008_goal_soft_delete.up.sql", "migrations/009_notification_prefs.up.sql", "migrations/010_goal_icon.up.sql", "migrations/011_subtask_scheduled.up.sql"} {
 		up, err := migrationsFS.ReadFile(name)
 		if err != nil {
 			log.Fatalf("read migration %s: %v", name, err)

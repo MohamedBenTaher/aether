@@ -29,6 +29,8 @@ type CreateSubtaskInput struct {
 	EstimatedDurationMinutes int
 	SortOrder                int
 	EstimatedDifficulty      string
+	ScheduledDate            string
+	ScheduledStartMinutes    *int
 }
 
 // Create creates a subtask if the goal belongs to the user.
@@ -49,6 +51,8 @@ func (uc *SubtaskUseCase) Create(in CreateSubtaskInput, userID string) (*domain.
 		EstimatedDurationMinutes: in.EstimatedDurationMinutes,
 		SortOrder:                in.SortOrder,
 		EstimatedDifficulty:      in.EstimatedDifficulty,
+		ScheduledDate:            in.ScheduledDate,
+		ScheduledStartMinutes:    in.ScheduledStartMinutes,
 		CreatedAt:                now,
 		UpdatedAt:                now,
 	}
@@ -78,6 +82,8 @@ type UpdateSubtaskInput struct {
 	SortOrder                *int
 	EstimatedDifficulty      *string
 	DifficultyFeedback       *string
+	ScheduledDate            *string
+	ScheduledStartMinutes    *int
 }
 
 // Update updates the subtask if its goal belongs to the user.
@@ -116,6 +122,12 @@ func (uc *SubtaskUseCase) Update(id, userID string, in UpdateSubtaskInput) (*dom
 	}
 	if in.DifficultyFeedback != nil {
 		s.DifficultyFeedback = *in.DifficultyFeedback
+	}
+	if in.ScheduledDate != nil {
+		s.ScheduledDate = *in.ScheduledDate
+	}
+	if in.ScheduledStartMinutes != nil {
+		s.ScheduledStartMinutes = in.ScheduledStartMinutes
 	}
 	s.UpdatedAt = time.Now().UTC().Format(time.RFC3339)
 	if err := uc.subtaskRepo.Update(s); err != nil {

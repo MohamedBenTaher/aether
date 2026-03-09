@@ -27,6 +27,8 @@ type createSubtaskReq struct {
 	EstimatedDurationMinutes int    `json:"estimated_duration_minutes"`
 	SortOrder                int    `json:"sort_order"`
 	EstimatedDifficulty      string `json:"estimated_difficulty"`
+	ScheduledDate            string `json:"scheduled_date"`
+	ScheduledStartMinutes    *int   `json:"scheduled_start_minutes"`
 }
 
 type updateSubtaskReq struct {
@@ -39,6 +41,8 @@ type updateSubtaskReq struct {
 	SortOrder                *int    `json:"sort_order"`
 	EstimatedDifficulty      *string `json:"estimated_difficulty"`
 	DifficultyFeedback       *string `json:"difficulty_feedback"`
+	ScheduledDate            *string `json:"scheduled_date"`
+	ScheduledStartMinutes    *int    `json:"scheduled_start_minutes"`
 }
 
 func subtaskToJSON(s *domain.Subtask) gin.H {
@@ -53,6 +57,7 @@ func subtaskToJSON(s *domain.Subtask) gin.H {
 		"sort_order":           s.SortOrder,
 		"created_at":           s.CreatedAt,
 		"updated_at":           s.UpdatedAt,
+		"scheduled_date":       s.ScheduledDate,
 	}
 	if s.EstimatedDurationMinutes > 0 {
 		out["estimated_duration_minutes"] = s.EstimatedDurationMinutes
@@ -62,6 +67,9 @@ func subtaskToJSON(s *domain.Subtask) gin.H {
 	}
 	if s.DifficultyFeedback != "" {
 		out["difficulty_feedback"] = s.DifficultyFeedback
+	}
+	if s.ScheduledStartMinutes != nil {
+		out["scheduled_start_minutes"] = *s.ScheduledStartMinutes
 	}
 	return out
 }
@@ -112,6 +120,8 @@ func (h *SubtaskHandlers) Create(c *gin.Context) {
 		EstimatedDurationMinutes: req.EstimatedDurationMinutes,
 		SortOrder:                req.SortOrder,
 		EstimatedDifficulty:      req.EstimatedDifficulty,
+		ScheduledDate:            req.ScheduledDate,
+		ScheduledStartMinutes:    req.ScheduledStartMinutes,
 	}, userID)
 	if err != nil {
 		respondErr(c, err)
@@ -139,6 +149,8 @@ func (h *SubtaskHandlers) Update(c *gin.Context) {
 		SortOrder:                req.SortOrder,
 		EstimatedDifficulty:      req.EstimatedDifficulty,
 		DifficultyFeedback:       req.DifficultyFeedback,
+		ScheduledDate:            req.ScheduledDate,
+		ScheduledStartMinutes:    req.ScheduledStartMinutes,
 	})
 	if err != nil {
 		respondErr(c, err)

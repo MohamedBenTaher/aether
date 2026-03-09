@@ -83,7 +83,6 @@ function useTodaySummary(goals: Goal[]) {
   return { goalsWithTasksDue, totalPendingTasks };
 }
 
-/** Collapsible section with chevron toggle */
 function Section({
   label,
   count,
@@ -188,7 +187,6 @@ export default function DashboardScreen() {
         contentInsetAdjustmentBehavior="automatic"
         showsVerticalScrollIndicator={false}
       >
-        {/* Header — matches reference "My Day" / date / settings icon */}
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 16 }}>
           <View>
             <Text style={[type.display, { color: t.textPrimary }]}>
@@ -198,29 +196,46 @@ export default function DashboardScreen() {
               {dateLabel}
             </Text>
           </View>
-          <Pressable
-            onPress={() => router.push("/(tabs)/profile")}
-            style={({ pressed }) => ({
-              width: 40,
-              height: 40,
-              borderRadius: 14,
-              backgroundColor: t.mode === "dark" ? "rgba(255,255,255,0.08)" : t.bgElevated,
-              borderWidth: t.mode === "dark" ? 0 : 1,
-              borderColor: t.separator,
-              alignItems: "center",
-              justifyContent: "center",
-              opacity: pressed ? 0.7 : 1,
-              marginTop: 6,
-            })}
-          >
-            <Icons.settings size={20} color={t.iconDefault} />
-          </Pressable>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+            <Pressable
+              onPress={() => router.push("/calendar")}
+              style={({ pressed }) => ({
+                width: 40,
+                height: 40,
+                borderRadius: 14,
+                backgroundColor: t.mode === "dark" ? "rgba(255,255,255,0.08)" : t.bgElevated,
+                borderWidth: t.mode === "dark" ? 0 : 1,
+                borderColor: t.separator,
+                alignItems: "center",
+                justifyContent: "center",
+                opacity: pressed ? 0.7 : 1,
+                marginTop: 6,
+              })}
+            >
+              <Icons.calendar size={20} color={t.iconDefault} />
+            </Pressable>
+            <Pressable
+              onPress={() => router.push("/(tabs)/profile")}
+              style={({ pressed }) => ({
+                width: 40,
+                height: 40,
+                borderRadius: 14,
+                backgroundColor: t.mode === "dark" ? "rgba(255,255,255,0.08)" : t.bgElevated,
+                borderWidth: t.mode === "dark" ? 0 : 1,
+                borderColor: t.separator,
+                alignItems: "center",
+                justifyContent: "center",
+                opacity: pressed ? 0.7 : 1,
+                marginTop: 6,
+              })}
+            >
+              <Icons.settings size={20} color={t.iconDefault} />
+            </Pressable>
+          </View>
         </View>
 
-        {/* Today strip */}
         <TodayStrip goalsWithTasksDue={goalsWithTasksDue} totalPendingTasks={totalPendingTasks} />
 
-        {/* What's next section */}
         <Section label="What's next" defaultOpen={true}>
           <WhatsNextCard
             taskTitle={nextSubtask?.title ?? ""}
@@ -244,10 +259,9 @@ export default function DashboardScreen() {
           />
         </Section>
 
-        {/* Active Goals section — collapsible like reference "Today" */}
         <Section label="Active Goals" count={goals.length} defaultOpen={true}>
           {hasGoals ? (
-            <View style={{ marginTop: 4 }}>
+            <View style={{ marginTop: 4, gap: 8 }}>
               {goals.map((g) => (
                 <GoalCard
                   key={g.id}
@@ -287,7 +301,6 @@ export default function DashboardScreen() {
         </Section>
       </ScrollView>
 
-      {/* Bottom bar — matches reference: back, lightbulb, + */}
       <View
         style={{
           position: "absolute",
@@ -304,7 +317,6 @@ export default function DashboardScreen() {
           borderTopWidth: 1,
           borderTopColor: t.separator,
         }}
-        className="absolute bottom-0 left-0 right-0 flex-row items-center justify-around p-4 pt-12 pb-safe-area-bottom px-page bg-bg border-t border-separator"
       >
         <Pressable
           onPress={() => router.push("/(tabs)/profile")}
@@ -314,10 +326,11 @@ export default function DashboardScreen() {
           <Icons.back size={22} color={t.iconDefault} />
         </Pressable>
         <Pressable
+          onPress={() => router.push("/calendar")}
           hitSlop={12}
           style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1, padding: 8 })}
         >
-          <Icons.focus size={22} color={t.iconMuted} />
+          <Icons.calendar size={22} color={t.iconMuted} />
         </Pressable>
         <Pressable
           onPress={() => setShowAddGoalSheet(true)}

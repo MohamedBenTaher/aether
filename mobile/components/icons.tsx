@@ -114,6 +114,18 @@ export const Icons = {
   moon: (props?: { size?: number; color?: string }) => (
     <Ionicons name="moon-outline" size={props?.size ?? defaultSize} color={props?.color ?? defaultColor} />
   ),
+  folder: (props?: { size?: number; color?: string }) => (
+    <Ionicons name="folder-open-outline" size={props?.size ?? defaultSize} color={props?.color ?? defaultColor} />
+  ),
+  repeat: (props?: { size?: number; color?: string }) => (
+    <Ionicons name="repeat-outline" size={props?.size ?? defaultSize} color={props?.color ?? defaultColor} />
+  ),
+  search: (props?: { size?: number; color?: string }) => (
+    <Ionicons name="search-outline" size={props?.size ?? defaultSize} color={props?.color ?? defaultColor} />
+  ),
+  filter: (props?: { size?: number; color?: string }) => (
+    <Ionicons name="filter-outline" size={props?.size ?? defaultSize} color={props?.color ?? defaultColor} />
+  ),
 };
 
 /** Icon keys that can be stored per goal (from AI). Must match backend allowedGoalIcons. */

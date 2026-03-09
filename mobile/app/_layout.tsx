@@ -128,6 +128,10 @@ function RootLayoutNavContent() {
             options={{ headerShown: true, title: "Focus" }}
           />
           <Stack.Screen
+            name="calendar"
+            options={{ headerShown: true, title: "Calendar" }}
+          />
+          <Stack.Screen
             name="new-goal"
             options={{ presentation: "modal", title: "New goal" }}
           />
