@@ -1,8 +1,27 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { router } from "expo-router";
-import { useMemo, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import type { StyleProp, ViewStyle } from "react-native";
 import { Pressable, Text, View } from "react-native";
+import Animated, {
+  Easing,
+  FadeInDown,
+  FadeInLeft,
+  FadeInRight,
+  FadeInUp,
+  FadeOut,
+  Layout,
+  ZoomInEasyDown,
+  interpolate,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withRepeat,
+  withSequence,
+  withTiming,
+} from "react-native-reanimated";
 
+import { Icons } from "@/components/icons";
 import { ScreenBackground } from "@/components/ui/screen-background";
 import { colors, font, radius, safeArea, shadow, spacing, type } from "@/src/theme/tokens";
 import { useTheme } from "@/src/theme/useTheme";
@@ -34,21 +53,79 @@ const STEPS: OnboardingStep[] = [
   },
 ];
 
+/** Soft drift + breathe on the illustration halo (disabled when Reduce Motion is on). */
+function AmbientBreathingOrb({ style }: { style: StyleProp<ViewStyle> }) {
+  const reduceMotion = useReducedMotion();
+  const phase = useSharedValue(0.5);
+
+  useEffect(() => {
+    if (reduceMotion) {
+      phase.value = 0.5;
+      return;
+    }
+    phase.value = withRepeat(
+      withSequence(
+        withTiming(1, { duration: 2800, easing: Easing.inOut(Easing.sin) }),
+        withTiming(0, { duration: 2800, easing: Easing.inOut(Easing.sin) }),
+      ),
+      -1,
+      false,
+    );
+  }, [phase, reduceMotion]);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [
+      { translateY: interpolate(phase.value, [0, 1], [5, -5]) },
+      { scale: interpolate(phase.value, [0, 1], [0.97, 1.03]) },
+    ],
+    opacity: interpolate(phase.value, [0, 1], [0.52, 0.72]),
+  }));
+
+  return <Animated.View style={[style, animatedStyle]} />;
+}
+
+/** Gentle scale pulse for the “done” badge on step 3. */
+function PulseScaleWrap({ children, style }: { children: ReactNode; style: StyleProp<ViewStyle> }) {
+  const reduceMotion = useReducedMotion();
+  const s = useSharedValue(1);
+
+  useEffect(() => {
+    if (reduceMotion) {
+      s.value = 1;
+      return;
+    }
+    s.value = withRepeat(
+      withSequence(
+        withTiming(1.04, { duration: 1600, easing: Easing.inOut(Easing.sin) }),
+        withTiming(1, { duration: 1600, easing: Easing.inOut(Easing.sin) }),
+      ),
+      -1,
+      false,
+    );
+  }, [reduceMotion, s]);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: s.value }],
+  }));
+
+  return <Animated.View style={[style, animatedStyle]}>{children}</Animated.View>;
+}
+
 function PlanningVisual({ t }: { t: ReturnType<typeof useTheme> }) {
   return (
     <View style={{ width: "100%", maxWidth: 320, aspectRatio: 1, alignItems: "center", justifyContent: "center" }}>
-      <View
+      <AmbientBreathingOrb
         style={{
           position: "absolute",
           width: 196,
           height: 196,
           borderRadius: 98,
           backgroundColor: colors.orange[100],
-          opacity: 0.65,
         }}
       />
 
-      <View
+      <Animated.View
+        entering={FadeInLeft.duration(360).delay(90).easing(Easing.out(Easing.cubic))}
         style={{
           position: "absolute",
           left: 16,
@@ -65,9 +142,10 @@ function PlanningVisual({ t }: { t: ReturnType<typeof useTheme> }) {
         }}
       >
         <View style={{ height: 8, width: 72, borderRadius: 999, backgroundColor: t.separator }} />
-      </View>
+      </Animated.View>
 
-      <View
+      <Animated.View
+        entering={FadeInRight.duration(360).delay(130).easing(Easing.out(Easing.cubic))}
         style={{
           position: "absolute",
           right: 8,
@@ -84,9 +162,10 @@ function PlanningVisual({ t }: { t: ReturnType<typeof useTheme> }) {
         }}
       >
         <View style={{ height: 8, width: 42, borderRadius: 999, backgroundColor: t.separator }} />
-      </View>
+      </Animated.View>
 
-      <View
+      <Animated.View
+        entering={ZoomInEasyDown.duration(420).delay(40).easing(Easing.out(Easing.cubic))}
         style={[
           shadow.soft,
           {
@@ -114,7 +193,7 @@ function PlanningVisual({ t }: { t: ReturnType<typeof useTheme> }) {
           }}
         />
         <Ionicons name="locate-outline" size={40} color={colors.orange[500]} />
-      </View>
+      </Animated.View>
     </View>
   );
 }
@@ -122,19 +201,19 @@ function PlanningVisual({ t }: { t: ReturnType<typeof useTheme> }) {
 function AiVisual({ t }: { t: ReturnType<typeof useTheme> }) {
   return (
     <View style={{ width: "100%", maxWidth: 320, alignItems: "center" }}>
-      <View
+      <AmbientBreathingOrb
         style={{
           position: "absolute",
           width: 200,
           height: 200,
           borderRadius: 100,
           backgroundColor: colors.orange[100],
-          opacity: 0.65,
           top: 30,
         }}
       />
       <View style={{ width: "88%", gap: 10 }}>
-        <View
+        <Animated.View
+          entering={FadeInDown.duration(380).delay(50).easing(Easing.out(Easing.cubic))}
           style={{
             height: 56,
             borderRadius: 16,
@@ -163,17 +242,21 @@ function AiVisual({ t }: { t: ReturnType<typeof useTheme> }) {
             <View style={{ width: "62%", height: 6, borderRadius: 999, backgroundColor: colors.stone[200] }} />
             <View style={{ width: "42%", height: 4, borderRadius: 999, backgroundColor: colors.stone[100] }} />
           </View>
-        </View>
+        </Animated.View>
 
-        <View style={{ height: 24, alignItems: "flex-start", justifyContent: "center", paddingLeft: 36 }}>
+        <Animated.View
+          entering={FadeInUp.duration(320).delay(160).easing(Easing.out(Easing.cubic))}
+          style={{ height: 24, alignItems: "flex-start", justifyContent: "center", paddingLeft: 36 }}
+        >
           <View
             style={{ width: 1, height: 18, borderStyle: "dashed", borderWidth: 1, borderColor: colors.stone[300] }}
           />
-        </View>
+        </Animated.View>
 
         {[0, 1].map((i) => (
-          <View
+          <Animated.View
             key={i}
+            entering={FadeInDown.duration(360).delay(220 + i * 70).easing(Easing.out(Easing.cubic))}
             style={{
               marginLeft: "14%",
               height: 48,
@@ -196,7 +279,7 @@ function AiVisual({ t }: { t: ReturnType<typeof useTheme> }) {
                 backgroundColor: colors.stone[200],
               }}
             />
-          </View>
+          </Animated.View>
         ))}
       </View>
     </View>
@@ -206,19 +289,21 @@ function AiVisual({ t }: { t: ReturnType<typeof useTheme> }) {
 function FocusVisual({ t }: { t: ReturnType<typeof useTheme> }) {
   return (
     <View style={{ width: "100%", maxWidth: 320, alignItems: "center", justifyContent: "center" }}>
-      <View
+      <AmbientBreathingOrb
         style={{
           position: "absolute",
           width: 240,
           height: 240,
           borderRadius: 120,
           backgroundColor: colors.orange[100],
-          opacity: 0.5,
         }}
       />
-      
+
       {/* Background card (dimmed out list) */}
-      <View style={{ width: "75%", gap: 12, marginBottom: -30, opacity: 0.4, transform: [{ scale: 0.95 }] }}>
+      <Animated.View
+        entering={FadeInDown.duration(340).delay(60).easing(Easing.out(Easing.cubic))}
+        style={{ width: "75%", gap: 12, marginBottom: -30, opacity: 0.4, transform: [{ scale: 0.95 }] }}
+      >
         {[0, 1].map((i) => (
           <View
             key={i}
@@ -238,10 +323,11 @@ function FocusVisual({ t }: { t: ReturnType<typeof useTheme> }) {
             <View style={{ width: i === 0 ? "50%" : "30%", height: 6, borderRadius: 3, backgroundColor: colors.stone[200] }} />
           </View>
         ))}
-      </View>
+      </Animated.View>
 
       {/* Foreground focused card (completed) */}
-      <View
+      <Animated.View
+        entering={FadeInUp.duration(400).delay(120).easing(Easing.out(Easing.cubic))}
         style={[
           shadow.lifted,
           {
@@ -253,10 +339,10 @@ function FocusVisual({ t }: { t: ReturnType<typeof useTheme> }) {
             borderColor: colors.stone[100],
             alignItems: "center",
             marginTop: 10,
-          }
+          },
         ]}
       >
-        <View
+        <PulseScaleWrap
           style={{
             width: 64,
             height: 64,
@@ -273,10 +359,10 @@ function FocusVisual({ t }: { t: ReturnType<typeof useTheme> }) {
           }}
         >
           <Ionicons name="checkmark" size={36} color={colors.paper.white} />
-        </View>
+        </PulseScaleWrap>
         <View style={{ width: "70%", height: 8, borderRadius: 4, backgroundColor: colors.stone[200], marginBottom: 8 }} />
         <View style={{ width: "40%", height: 6, borderRadius: 3, backgroundColor: colors.stone[100] }} />
-      </View>
+      </Animated.View>
     </View>
   );
 }
@@ -287,11 +373,8 @@ export default function WelcomeScreen() {
   const step = STEPS[stepIndex];
   const isLastStep = stepIndex === STEPS.length - 1;
 
-  const Visual = useMemo(() => {
-    if (stepIndex === 0) return <PlanningVisual t={t} />;
-    if (stepIndex === 1) return <AiVisual t={t} />;
-    return <FocusVisual t={t} />;
-  }, [stepIndex, t]);
+  const visual =
+    stepIndex === 0 ? <PlanningVisual t={t} /> : stepIndex === 1 ? <AiVisual t={t} /> : <FocusVisual t={t} />;
 
   function handlePrimaryAction() {
     if (isLastStep) {
@@ -301,10 +384,47 @@ export default function WelcomeScreen() {
     setStepIndex((prev) => Math.min(prev + 1, STEPS.length - 1));
   }
 
+  function handleBack() {
+    if (stepIndex > 0) {
+      setStepIndex((prev) => Math.max(prev - 1, 0));
+      return;
+    }
+    if (router.canGoBack()) {
+      router.back();
+    }
+  }
+
+  const showBack = stepIndex > 0 || router.canGoBack();
+
   return (
     <ScreenBackground>
       <View style={{ flex: 1, paddingHorizontal: spacing.page, paddingTop: spacing.page, paddingBottom: safeArea.bottom + 14 }}>
-        <View style={{ flexDirection: "row", justifyContent: "flex-end", marginBottom: 6 }}>
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+            marginBottom: 6,
+          }}
+        >
+          <View style={{ minWidth: 44, alignItems: "flex-start" }}>
+            {showBack ? (
+              <Pressable
+                onPress={handleBack}
+                accessibilityRole="button"
+                accessibilityLabel={stepIndex > 0 ? "Previous step" : "Go back"}
+                hitSlop={12}
+                style={({ pressed }) => ({
+                  paddingHorizontal: 8,
+                  paddingVertical: 6,
+                  borderRadius: radius.full,
+                  opacity: pressed ? 0.65 : 1,
+                })}
+              >
+                <Icons.back size={24} color={t.textPrimary} />
+              </Pressable>
+            ) : null}
+          </View>
           {!isLastStep ? (
             <Pressable
               onPress={() => router.replace("/(auth)/sign-in")}
@@ -318,13 +438,23 @@ export default function WelcomeScreen() {
               <Text style={[type.caption, { color: t.textSecondary, fontFamily: font.medium }]}>Skip</Text>
             </Pressable>
           ) : (
-            <View />
+            <View style={{ minWidth: 44 }} />
           )}
         </View>
 
-        <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>{Visual}</View>
+        <Animated.View
+          key={`visual-${stepIndex}`}
+          entering={FadeInUp.duration(400).easing(Easing.out(Easing.cubic))}
+          exiting={FadeOut.duration(150)}
+          style={{ flex: 1, alignItems: "center", justifyContent: "center" }}
+        >
+          {visual}
+        </Animated.View>
 
-        <View>
+        <Animated.View
+          key={`copy-${stepIndex}`}
+          entering={FadeInDown.duration(340).delay(55).easing(Easing.out(Easing.cubic))}
+        >
           <Text
             style={[
               type.h1,
@@ -347,8 +477,9 @@ export default function WelcomeScreen() {
               {STEPS.map((_, idx) => {
                 const active = idx === stepIndex;
                 return (
-                  <View
+                  <Animated.View
                     key={idx}
+                    layout={Layout.springify().damping(16).stiffness(220)}
                     style={{
                       width: active ? 24 : 6,
                       height: 6,
@@ -403,7 +534,7 @@ export default function WelcomeScreen() {
               <Text style={[type.bodySmall, { color: t.textPrimary, fontFamily: font.semiBold }]}>Sign in</Text>
             </Pressable>
           </View>
-        </View>
+        </Animated.View>
       </View>
     </ScreenBackground>
   );

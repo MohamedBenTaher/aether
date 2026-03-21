@@ -1,9 +1,10 @@
 import { ScreenBackground } from "@/components/ui/screen-background";
 import { useFocusEffect } from "@react-navigation/native";
-import { Stack } from "expo-router";
 import * as Linking from "expo-linking";
+import { router } from "expo-router";
 import React, { useCallback, useState } from "react";
-import { ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { Easing, FadeInDown } from "react-native-reanimated";
 
 import { Icons } from "@/components/icons";
@@ -151,6 +152,9 @@ function PlanCard({
 
 export default function PricingScreen() {
   const t = useTheme();
+  const insets = useSafeAreaInsets();
+  const topShellPadding =
+    Math.max(insets.top, Platform.OS === "android" ? 28 : 0) + 16;
   const { user, refreshUser } = useAuth();
   const currentTier = (user?.tier ?? "free").toLowerCase();
   const currentPlanId: PlanId = currentTier === "premium" ? "premium" : currentTier === "pro" ? "pro" : "free";
@@ -184,26 +188,45 @@ export default function PricingScreen() {
   }
 
   return (
-    <>
-      <Stack.Screen
-        options={{
-          title: "Plans & pricing",
-          headerBackTitle: "Profile",
-          headerShadowVisible: false,
-        }}
-      />
-      <ScreenBackground>
+    <ScreenBackground>
+      <View style={{ flex: 1 }}>
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            paddingHorizontal: spacing.page,
+            paddingTop: topShellPadding,
+            paddingBottom: 4,
+          }}
+        >
+          <Pressable
+            onPress={() => {
+              if (router.canGoBack()) router.back();
+              else router.replace("/(tabs)/profile");
+            }}
+            hitSlop={12}
+            accessibilityRole="button"
+            accessibilityLabel="Go back"
+            style={({ pressed }) => ({
+              padding: 6,
+              marginLeft: -2,
+              opacity: pressed ? 0.65 : 1,
+            })}
+          >
+            <Icons.back size={24} color={t.iconDefault} />
+          </Pressable>
+        </View>
         <ScrollView
           style={{ flex: 1 }}
-        contentContainerStyle={{
-          paddingHorizontal: spacing.page,
-          paddingTop: 8,
-          paddingBottom: safeArea.bottom + 24,
-          gap: 20,
-        }}
-        contentInsetAdjustmentBehavior="automatic"
-        showsVerticalScrollIndicator={false}
-      >
+          contentContainerStyle={{
+            paddingHorizontal: spacing.page,
+            paddingTop: 4,
+            paddingBottom: safeArea.bottom + 24,
+            gap: 20,
+          }}
+          contentInsetAdjustmentBehavior="automatic"
+          showsVerticalScrollIndicator={false}
+        >
         <Animated.View entering={FadeInDown.duration(280).easing(Easing.out(Easing.cubic))}>
           <Text style={[type.label, { color: t.accentSecondary, marginBottom: 4, letterSpacing: 2 }]} selectable>
             PLANS
@@ -226,7 +249,7 @@ export default function PricingScreen() {
           />
         ))}
         </ScrollView>
-      </ScreenBackground>
-    </>
+      </View>
+    </ScreenBackground>
   );
 }

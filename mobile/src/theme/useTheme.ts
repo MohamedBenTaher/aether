@@ -48,12 +48,15 @@ export type ThemePalette = {
 const light: ThemePalette = {
   mode: "light",
 
-  // Flat, minimal — same structure as dark. No warm tints.
-  bg: "#F2F2F7",
-  bgElevated: "#FFFFFF",
-  card: "#FFFFFF",
-  cardBorder: "#E5E5EA",
-  separator: "#E5E5EA",
+  // Warm paper family — aligned with `colors.background.page` + paper tokens.
+  bg: "#FFFDF1",
+  /** Chips, icon wells, secondary surfaces on the page */
+  bgElevated: "#FFF9F2",
+  /** Primary cards — soft warm white vs page */
+  card: "#FFFEFB",
+  /** Warm stone borders (not cool iOS gray) */
+  cardBorder: "#E3DDD2",
+  separator: "#E8E2D6",
 
   textPrimary: "#1C1C1E",
   textSecondary: "rgba(28,28,30,0.6)",
@@ -61,8 +64,8 @@ const light: ThemePalette = {
 
   accent: colors.orange[500],
   accentSecondary: colors.orange[600],
-  accentMuted: "rgba(249,115,22,0.12)",
-  accentBorder: "rgba(249,115,22,0.2)",
+  accentMuted: "rgba(234,88,12,0.10)",
+  accentBorder: "rgba(234,88,12,0.20)",
 
   green: "#34C759",
   red: "#E85D5D",
@@ -71,8 +74,8 @@ const light: ThemePalette = {
   iconDefault: "rgba(28,28,30,0.7)",
   iconMuted: "rgba(28,28,30,0.4)",
 
-  inputBg: "#F2F2F7",
-  inputBorder: "#E5E5EA",
+  inputBg: "#FFF6EB",
+  inputBorder: "#DDD5C9",
   inputPlaceholder: "rgba(28,28,30,0.4)",
 
   // Minimal shadow — light theme stays flat like dark

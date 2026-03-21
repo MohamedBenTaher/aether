@@ -24,6 +24,7 @@ import { router } from "expo-router";
 import { useMemo, useState } from "react";
 import {
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   Text,
@@ -176,10 +177,13 @@ export default function CalendarScreen() {
 
   const timelineContentHeight = HOUR_HEIGHT * HOURS_COUNT;
 
+  const topShellPadding =
+    Math.max(insets.top, Platform.OS === "android" ? 28 : 0) + 16;
+
   return (
     <ScreenBackground>
-      <View style={{ flex: 1, paddingTop: insets.top }}>
-        {/* Header */}
+      <View style={{ flex: 1, paddingTop: topShellPadding }}>
+        {/* Header — matches (tabs) home shell spacing; stack header is off so bg is t.bg edge-to-edge */}
         <View
           style={{
             paddingHorizontal: spacing.page,

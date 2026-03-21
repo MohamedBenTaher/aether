@@ -61,24 +61,24 @@ export const colors = {
     700: "#44403c",
     600: "#57534e",
   },
+  /** Warm paper ramp — use with `background.page` (#FFFDF1) in light mode */
   paper: {
-    50: "#FDFCFB",
-    100: "#f5f5f4",
-    200: "#e7e5e4",
+    50: "#FFFCF7",
+    100: "#F3EDE4",
+    200: "#E8E0D4",
     white: "#ffffff",
   },
   /** Shared screen and surface backgrounds — use for all full-page and card tints. */
   background: {
     /**
-     * Page base — warm parchment. Slightly amber-shifted from pure white so
-     * the orange accent system reads as intentional, not garish.
-     * The ScreenBackground component paints ambient orbs over this.
+     * Page base — warm cream paper. Light mode `useTheme().bg` matches this.
+     * The ScreenBackground component paints ambient orbs over this when used from tokens.
      */
-    page: "#FBF9F6",
-    /** Tint for suggested / what's next style cards. */
-    cardTint: "#F2EEE9",
-    /** Soft glow tint (e.g. ambient orb). */
-    glow: "rgba(251, 146, 60, 0.07)",
+    page: "#FFFDF1",
+    /** Tint for suggested / what's next style cards — slightly deeper than page. */
+    cardTint: "#F0E9DD",
+    /** Soft glow tint (e.g. ambient orb) — warm orange, low opacity */
+    glow: "rgba(234, 88, 12, 0.065)",
   },
   /** Orange accent surfaces — use sparingly for primary actions and the hero card. */
   accent: {

@@ -119,17 +119,14 @@ function RootLayoutNavContent() {
           <Stack.Screen name="(auth)" />
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="goal/[id]" options={{ headerShown: true }} />
-          <Stack.Screen
-            name="pricing"
-            options={{ headerShown: true, title: "Plans & pricing" }}
-          />
+          <Stack.Screen name="pricing" options={{ headerShown: false }} />
           <Stack.Screen
             name="focus"
             options={{ headerShown: true, title: "Focus" }}
           />
           <Stack.Screen
             name="calendar"
-            options={{ headerShown: true, title: "Calendar" }}
+            options={{ headerShown: false }}
           />
           <Stack.Screen
             name="new-goal"
