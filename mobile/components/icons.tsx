@@ -18,6 +18,10 @@ export const Icons = {
   send: (props?: { size?: number; color?: string }) => (
     <Ionicons name="send" size={props?.size ?? 20} color={props?.color ?? defaultColor} />
   ),
+  /** Up arrow — primary send affordance in chat composer */
+  arrowUp: (props?: { size?: number; color?: string }) => (
+    <Ionicons name="arrow-up" size={props?.size ?? 22} color={props?.color ?? defaultColor} />
+  ),
   chevronDown: (props?: { size?: number; color?: string }) => (
     <Ionicons name="chevron-down" size={props?.size ?? defaultSize} color={props?.color ?? defaultColor} />
   ),

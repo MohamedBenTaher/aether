@@ -1,6 +1,7 @@
 import Markdown from "react-native-markdown-display";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  ActivityIndicator,
   Animated,
   Dimensions,
   Easing,
@@ -23,11 +24,13 @@ import { generatePlan, goalConversation, type ConversationState, type PlanSubtas
 import { getGoalIcon, Icons } from "@/components/icons";
 import { useQueryClient } from "@tanstack/react-query";
 import { getGetGoalsQueryKey, getGetGoalsGoalIdSubtasksQueryKey } from "@/src/api/api";
-import { colors, font, type, radius, safeArea, spacing } from "@/src/theme/tokens";
+import { colors, font, type, safeArea, shadow, spacing } from "@/src/theme/tokens";
 import { useTheme } from "@/src/theme/useTheme";
 
 const { height: SCREEN_HEIGHT } = Dimensions.get("window");
-const SHEET_HEIGHT = Math.min(SCREEN_HEIGHT * 0.82, 640);
+/** Tall sheet (~88% screen) — matches paper / Aura layout */
+const SHEET_HEIGHT = Math.min(SCREEN_HEIGHT * 0.88, 780);
+const SHEET_TOP_RADIUS = 32;
 
 type ChatMessage = { role: "assistant" | "user"; text: string };
 
@@ -62,17 +65,9 @@ export function AddGoalChatSheet({ visible, onClose, onGoalCreated }: AddGoalCha
   const t = useTheme();
   const queryClient = useQueryClient();
 
-  const markdownBase = {
-    body: { ...type.bodySmall, fontSize: 15, lineHeight: 22 },
-    strong: { fontFamily: font.bold },
-  };
-  const userMarkdown = {
-    ...markdownBase,
-    body: { ...markdownBase.body, color: t.bgElevated },
-  };
   const assistantMarkdown = {
-    ...markdownBase,
-    body: { ...markdownBase.body, color: t.textPrimary },
+    body: { ...type.bodySmall, fontSize: 15, lineHeight: 22, color: t.textPrimary },
+    strong: { fontFamily: font.bold, color: t.textPrimary },
   };
   const scrollRef = useRef<ScrollView>(null);
   const translateY = useRef(new Animated.Value(SHEET_HEIGHT)).current;
@@ -281,7 +276,10 @@ export function AddGoalChatSheet({ visible, onClose, onGoalCreated }: AddGoalCha
         try {
           const planRes = await generatePlan(payload);
           if (draft) {
-            setPlanPreview(planRes.data.subtasks ?? []);
+            const raw = planRes.data.subtasks ?? [];
+            setPlanPreview(
+              [...raw].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0)),
+            );
           }
           lastErr = null;
           break;
@@ -296,13 +294,32 @@ export function AddGoalChatSheet({ visible, onClose, onGoalCreated }: AddGoalCha
   }, [draft, messages, planPreview, previewLoading]);
 
   const [inputText, setInputText] = useState("");
-  const canType = !isCreating;
 
   const handleSend = () => {
-    if (!canType) return;
+    if (isCreating) return;
     sendReply(inputText);
     setInputText("");
   };
+
+  const visibleMessages = messages.filter((msg) => !(draft && msg.text === DRAFT_INTRO));
+
+  const overlayTint =
+    t.mode === "dark" ? "rgba(0,0,0,0.55)" : "rgba(28, 28, 30, 0.38)";
+  const assistantBubbleBg =
+    t.mode === "light" ? colors.paper[100] : "rgba(255,255,255,0.14)";
+  /** Never use `t.textPrimary` as a fill in dark mode — it's white. */
+  const userBubbleBg = t.mode === "light" ? colors.stone[900] : t.accent;
+  /** Warm paper text on ink (light); pure white on accent (dark). */
+  const userBubbleText = t.mode === "light" ? t.card : colors.paper.white;
+  const userMarkdown = {
+    body: { ...type.bodySmall, fontSize: 15, lineHeight: 22, color: userBubbleText },
+    strong: { fontFamily: font.bold, color: userBubbleText },
+  };
+  /** Primary actions: ink in light, brand accent in dark (readable on both). */
+  const ctaBackground = t.mode === "light" ? t.textPrimary : t.accent;
+  const onCtaColor = colors.paper.white;
+  const draftCardSurface =
+    t.mode === "light" ? t.bgElevated : "rgba(255,255,255,0.07)";
 
   const handleCreatePlan = useCallback(async () => {
     if (!draft) return;
@@ -406,6 +423,25 @@ export function AddGoalChatSheet({ visible, onClose, onGoalCreated }: AddGoalCha
     }
   }, [draft, messages, queryClient, onGoalCreated, closeSheet, planPreview]);
 
+  const draftGoalLine = draft
+    ? (draft.goal_title && draft.goal_title.trim() !== "" ? draft.goal_title : draft.goal_description).trim()
+    : "";
+  const draftDateLabel = draft
+    ? draft.target_date_resolved
+      ? new Date(draft.target_date_resolved + "T12:00:00").toLocaleDateString("en-US", {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+        })
+      : draft.target_date_raw || "Set date"
+    : "";
+
+  /** Full ordered list for draft review (no truncation). */
+  const orderedPlanPreview = useMemo(() => {
+    if (!planPreview?.length) return [];
+    return [...planPreview].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+  }, [planPreview]);
+
   return (
     <Modal
       visible={visible}
@@ -414,44 +450,60 @@ export function AddGoalChatSheet({ visible, onClose, onGoalCreated }: AddGoalCha
       onRequestClose={closeSheet}
     >
       <View style={{ flex: 1 }}>
-        <Pressable
-          style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.4)" }}
-          onPress={closeSheet}
-        />
+        <Pressable style={{ flex: 1, backgroundColor: overlayTint }} onPress={closeSheet} />
         <KeyboardAvoidingView
           behavior={process.env.EXPO_OS === "ios" ? "padding" : undefined}
           style={{ position: "absolute", bottom: 0, left: 0, right: 0 }}
         >
           <Animated.View
             style={{
-              backgroundColor: t.bgElevated,
-              borderTopLeftRadius: radius.card,
-              borderTopRightRadius: radius.card,
-              minHeight: 280,
-              maxHeight: SHEET_HEIGHT,
-              paddingBottom: safeArea.bottom + spacing.card,
+              height: SHEET_HEIGHT,
+              backgroundColor: t.card,
+              borderTopLeftRadius: SHEET_TOP_RADIUS,
+              borderTopRightRadius: SHEET_TOP_RADIUS,
+              overflow: "hidden",
               transform: [{ translateY }],
+              ...(t.mode === "light" ? shadow.lifted : {}),
+              ...(t.mode === "dark"
+                ? {
+                    borderTopWidth: 1,
+                    borderTopColor: t.separator,
+                  }
+                : {}),
             }}
           >
-            <View
-              style={{
-                alignItems: "center",
-                paddingVertical: 16,
-                paddingHorizontal: 24,
-                borderBottomWidth: 1,
-                borderBottomColor: t.separator,
-              }}
-              {...panResponder.panHandlers}
-            >
+            <View style={{ flex: 1 }}>
+              {/* Header + drag handle */}
+              <View
+                style={{
+                  alignItems: "center",
+                  paddingTop: 12,
+                  paddingBottom: 16,
+                  paddingHorizontal: spacing.page,
+                  borderBottomWidth: 1,
+                  borderBottomColor: t.separator,
+                }}
+                {...panResponder.panHandlers}
+              >
                 <View
                   style={{
                     width: 40,
-                    height: 4,
-                    borderRadius: 2,
+                    height: 6,
+                    borderRadius: 3,
                     backgroundColor: t.separator,
+                    marginBottom: 16,
                   }}
                 />
-                <Text style={[type.h3, { color: t.textPrimary, marginTop: 12 }]}>
+                <Text
+                  style={[
+                    type.body,
+                    {
+                      fontFamily: font.medium,
+                      color: t.textPrimary,
+                      letterSpacing: -0.2,
+                    },
+                  ]}
+                >
                   New goal
                 </Text>
               </View>
@@ -459,206 +511,319 @@ export function AddGoalChatSheet({ visible, onClose, onGoalCreated }: AddGoalCha
               <ScrollView
                 ref={scrollRef}
                 onContentSizeChange={() => scrollRef.current?.scrollToEnd({ animated: true })}
-                style={{ maxHeight: SHEET_HEIGHT - 180 }}
-                contentContainerStyle={{ padding: spacing.page, paddingBottom: 16 }}
+                style={{ flex: 1 }}
+                contentContainerStyle={{
+                  paddingHorizontal: 20,
+                  paddingTop: 20,
+                  paddingBottom: 20,
+                  flexGrow: 1,
+                }}
                 keyboardShouldPersistTaps="handled"
                 showsVerticalScrollIndicator={false}
               >
-                {messages.map((msg, i) => (
+                {visibleMessages.map((msg, i) => (
                   <View
-                    key={i}
+                    key={`${msg.role}-${i}-${msg.text.slice(0, 24)}`}
                     style={{
                       alignSelf: msg.role === "user" ? "flex-end" : "flex-start",
-                      maxWidth: "88%",
-                      marginBottom: 12,
+                      maxWidth: "85%",
+                      marginBottom: 16,
                     }}
                   >
                     <View
                       style={{
                         paddingHorizontal: 16,
-                        paddingVertical: 8,
-                        borderRadius: radius.button,
+                        paddingVertical: 12,
+                        borderRadius: 16,
                         borderCurve: "continuous",
-                        backgroundColor:
-                          msg.role === "user" ? t.textPrimary : t.inputBg,
+                        backgroundColor: msg.role === "user" ? userBubbleBg : assistantBubbleBg,
+                        ...(msg.role === "assistant"
+                          ? { borderTopLeftRadius: 5 }
+                          : { borderTopRightRadius: 5 }),
                       }}
                     >
-                      <Markdown
-                        style={msg.role === "user" ? userMarkdown : assistantMarkdown}
-                      >
+                      <Markdown style={msg.role === "user" ? userMarkdown : assistantMarkdown}>
                         {msg.text}
                       </Markdown>
                     </View>
                   </View>
                 ))}
+
                 {draft ? (
-                  <View style={{ alignSelf: "stretch", marginBottom: 12 }}>
+                  <View style={{ alignSelf: "stretch", marginBottom: 8, marginTop: 4 }}>
                     <View
                       style={{
-                        borderRadius: radius.card,
+                        borderRadius: 20,
                         borderCurve: "continuous",
                         borderWidth: 1,
                         borderColor: t.cardBorder,
-                        backgroundColor: t.bgElevated,
+                        backgroundColor: draftCardSurface,
                         overflow: "hidden",
-                        shadowColor: "#000",
-                        shadowOffset: { width: 0, height: 2 },
-                        shadowOpacity: 0.04,
-                        shadowRadius: 12,
-                        elevation: 2,
+                        ...(t.mode === "light" ? shadow.card : { elevation: 2 }),
                       }}
                     >
                       <View style={{ padding: spacing.card, paddingBottom: 12 }}>
-                        <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 12 }}>
+                        <View
+                          style={{
+                            flexDirection: "row",
+                            alignItems: "center",
+                            gap: 12,
+                            marginBottom: 16,
+                          }}
+                        >
                           <View
                             style={{
-                              width: 40,
-                              height: 40,
-                              borderRadius: 12,
-                              backgroundColor: t.accentMuted,
+                              width: 32,
+                              height: 32,
+                              borderRadius: 16,
+                              backgroundColor: t.inputBg,
                               alignItems: "center",
                               justifyContent: "center",
                             }}
                           >
                             {(() => {
                               const GoalIcon = getGoalIcon(draft.goal_icon);
-                              return <GoalIcon size={20} color={t.accentSecondary} />;
+                              return <GoalIcon size={18} color={t.accentSecondary} />;
                             })()}
                           </View>
                           <View style={{ flex: 1, minWidth: 0 }}>
                             <Text
-                              style={[type.body, { fontFamily: font.semiBold, color: t.textPrimary }]}
+                              style={[
+                                type.bodySmall,
+                                { fontFamily: font.medium, color: t.textPrimary, letterSpacing: -0.15 },
+                              ]}
+                              numberOfLines={1}
+                            >
+                              {`Here's a draft plan`}
+                            </Text>
+                            <Text
+                              style={[type.captionSmall, { color: t.textSecondary, marginTop: 3 }]}
                               numberOfLines={2}
                               selectable
                             >
-                              {(draft.goal_title && draft.goal_title.trim() !== "" ? draft.goal_title : draft.goal_description).trim()}
-                            </Text>
-                            <Text
-                              style={[type.captionSmall, { color: t.textSecondary, marginTop: 2 }]}
-                              selectable
-                            >
-                              {draft.target_date_resolved
-                                ? new Date(draft.target_date_resolved + "T12:00:00").toLocaleDateString("en-US", {
-                                    month: "short",
-                                    day: "numeric",
-                                    year: "numeric",
-                                  })
-                                : draft.target_date_raw || "Set date"}
+                              {draftGoalLine}
+                              {draftDateLabel ? ` • ${draftDateLabel}` : ""}
                             </Text>
                           </View>
                         </View>
 
-                        {/* Plan Preview */}
-                        <View style={{ marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: t.separator }}>
-                          <Text style={[type.label, { color: t.textMuted, marginBottom: 8 }]}>MILESTONES</Text>
+                        <View
+                          style={{
+                            paddingTop: 16,
+                            borderTopWidth: 1,
+                            borderTopColor: t.separator,
+                            borderStyle: "dashed",
+                          }}
+                        >
+                          <Text
+                            style={[
+                              type.captionSmall,
+                              {
+                                fontFamily: font.medium,
+                                color: t.textMuted,
+                                letterSpacing: 2,
+                                textTransform: "uppercase",
+                                marginBottom: 10,
+                              },
+                            ]}
+                          >
+                            Milestones
+                          </Text>
                           {previewLoading ? (
-                            <View style={{ gap: 8 }}>
-                              <View style={{ height: 16, width: "70%", backgroundColor: t.separator, borderRadius: 4 }} />
-                              <View style={{ height: 16, width: "50%", backgroundColor: t.separator, borderRadius: 4 }} />
-                              <View style={{ height: 16, width: "60%", backgroundColor: t.separator, borderRadius: 4 }} />
-                            </View>
-                          ) : planPreview && planPreview.length > 0 ? (
-                            <View style={{ gap: 8 }}>
-                              {planPreview.slice(0, 3).map((s, i) => (
-                                <View key={i} style={{ flexDirection: "row", gap: 8 }}>
-                                  <Text style={[type.caption, { color: t.accent, fontFamily: font.bold }]}>{i + 1}.</Text>
-                                  <Text style={[type.caption, { color: t.textSecondary, flex: 1 }]} numberOfLines={1}>{s.title}</Text>
+                            <View style={{ gap: 12 }}>
+                              {[0, 1, 2, 3, 4].map((i) => (
+                                <View key={i} style={{ gap: 6 }}>
+                                  <View
+                                    style={{
+                                      height: 14,
+                                      width: `${68 + (i % 3) * 8}%`,
+                                      maxWidth: "100%",
+                                      backgroundColor: t.separator,
+                                      borderRadius: 4,
+                                      opacity: 0.65,
+                                    }}
+                                  />
+                                  <View
+                                    style={{
+                                      height: 12,
+                                      width: "85%",
+                                      backgroundColor: t.separator,
+                                      borderRadius: 4,
+                                      opacity: 0.45,
+                                    }}
+                                  />
                                 </View>
                               ))}
-                              {planPreview.length > 3 && (
-                                <Text style={[type.captionSmall, { color: t.textMuted, marginTop: 2 }]}>+ {planPreview.length - 3} more</Text>
-                              )}
+                            </View>
+                          ) : orderedPlanPreview.length > 0 ? (
+                            <View style={{ gap: 14 }}>
+                              {orderedPlanPreview.map((s, idx) => {
+                                const title = (s.title ?? `Step ${idx + 1}`).trim();
+                                const desc = (s.general_description ?? "").trim();
+                                const metaParts: string[] = [];
+                                if (s.estimated_days != null && s.estimated_days > 0) {
+                                  metaParts.push(`${s.estimated_days}d`);
+                                }
+                                if (s.estimated_duration_minutes != null && s.estimated_duration_minutes > 0) {
+                                  const m = s.estimated_duration_minutes;
+                                  metaParts.push(m >= 60 ? `${Math.round(m / 60)}h` : `${m}m`);
+                                }
+                                if (s.estimated_difficulty) {
+                                  metaParts.push(s.estimated_difficulty);
+                                }
+                                const meta = metaParts.join(" · ");
+                                return (
+                                  <View
+                                    key={`${s.sort_order ?? idx}-${idx}`}
+                                    style={{ flexDirection: "row", gap: 10, alignItems: "flex-start" }}
+                                  >
+                                    <Text
+                                      style={[
+                                        type.captionSmall,
+                                        { fontFamily: font.semiBold, color: t.textMuted, marginTop: 1, minWidth: 22 },
+                                      ]}
+                                    >
+                                      {idx + 1}.
+                                    </Text>
+                                    <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
+                                      <Text
+                                        style={[
+                                          type.captionSmall,
+                                          {
+                                            fontFamily: font.semiBold,
+                                            color: t.textPrimary,
+                                            lineHeight: 20,
+                                          },
+                                        ]}
+                                        selectable
+                                      >
+                                        {title}
+                                      </Text>
+                                      {desc ? (
+                                        <Text
+                                          style={[type.captionSmall, { color: t.textSecondary, lineHeight: 18 }]}
+                                          selectable
+                                        >
+                                          {desc}
+                                        </Text>
+                                      ) : null}
+                                      {meta ? (
+                                        <Text style={[type.captionSmall, { color: t.textMuted }]} selectable>
+                                          {meta}
+                                        </Text>
+                                      ) : null}
+                                    </View>
+                                  </View>
+                                );
+                              })}
+                              <Text style={[type.captionSmall, { color: t.textMuted, marginTop: 4 }]} selectable>
+                                {orderedPlanPreview.length} task{orderedPlanPreview.length !== 1 ? "s" : ""} in this plan
+                                — review above, then create or ask for changes in chat.
+                              </Text>
                             </View>
                           ) : (
-                            <Text style={[type.caption, { color: t.textMuted, fontStyle: "italic" }]}>Generating plan...</Text>
+                            <Text style={[type.captionSmall, { color: t.textMuted, fontStyle: "italic" }]}>
+                              Generating plan…
+                            </Text>
                           )}
                         </View>
                       </View>
-                      <Pressable
-                        onPress={handleCreatePlan}
-                        disabled={isCreating}
-                        style={({ pressed }) => ({
-                          marginHorizontal: 4,
-                          marginBottom: 4,
-                          paddingVertical: 14,
-                          borderRadius: 20,
-                          borderCurve: "continuous",
-                          backgroundColor: t.textPrimary,
-                          alignItems: "center",
-                          justifyContent: "center",
-                          opacity: isCreating ? 0.7 : pressed ? 0.9 : 1,
-                        })}
-                      >
-                        <Text style={[type.caption, { fontFamily: font.bold, color: t.bgElevated, letterSpacing: 1 }]}>
-                          CREATE PLAN
-                        </Text>
-                      </Pressable>
+                      <View style={{ paddingHorizontal: 6, paddingBottom: 6 }}>
+                        <Pressable
+                          onPress={handleCreatePlan}
+                          disabled={isCreating}
+                          style={({ pressed }) => ({
+                            paddingVertical: 11,
+                            borderRadius: 14,
+                            borderCurve: "continuous",
+                            backgroundColor: ctaBackground,
+                            alignItems: "center",
+                            justifyContent: "center",
+                            opacity: isCreating ? 0.65 : pressed ? 0.92 : 1,
+                          })}
+                        >
+                          <Text
+                            style={[
+                              type.captionSmall,
+                              {
+                                fontFamily: font.medium,
+                                color: onCtaColor,
+                                letterSpacing: 1.2,
+                              },
+                            ]}
+                          >
+                            CREATE PLAN
+                          </Text>
+                        </Pressable>
+                      </View>
                     </View>
                   </View>
                 ) : null}
               </ScrollView>
 
-              {canType && (
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "flex-end",
-                    gap: 8,
-                    paddingHorizontal: spacing.page,
-                    paddingTop: 8,
-                  }}
-                >
-                  <TextInput
-                    value={inputText}
-                    onChangeText={setInputText}
-                    placeholder="e.g. Ship my app, in 2 hours"
-                    placeholderTextColor={t.inputPlaceholder}
-                    style={[
-                      type.body,
-                      {
-                        flex: 1,
-                        paddingHorizontal: 16,
-                        paddingVertical: 12,
-                        backgroundColor: t.inputBg,
-                        borderRadius: radius.button,
-                        borderCurve: "continuous",
-                        borderWidth: 1,
-                        borderColor: t.inputBorder,
-                        color: t.textPrimary,
-                        maxHeight: 100,
-                      },
-                    ]}
-                    multiline
-                    onSubmitEditing={handleSend}
-                    returnKeyType="send"
-                    editable={canType}
-                  />
-                  <Pressable
-                    onPress={handleSend}
-                    disabled={!inputText.trim()}
-                    style={({ pressed }) => ({
-                      width: 48,
-                      height: 48,
-                      borderRadius: 24,
+              {/* Composer */}
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 10,
+                  paddingHorizontal: 16,
+                  paddingTop: 12,
+                  paddingBottom: Math.max(safeArea.bottom, 12) + 8,
+                  borderTopWidth: 1,
+                  borderTopColor: t.separator,
+                  backgroundColor: t.card,
+                }}
+              >
+                <TextInput
+                  value={inputText}
+                  onChangeText={setInputText}
+                  placeholder="e.g. Ship my app, in 2 hours"
+                  placeholderTextColor={t.inputPlaceholder}
+                  style={[
+                    type.bodySmall,
+                    {
+                      flex: 1,
+                      minHeight: 48,
+                      maxHeight: 100,
+                      paddingHorizontal: 16,
+                      paddingVertical: 12,
+                      backgroundColor: t.inputBg,
+                      borderRadius: 16,
                       borderCurve: "continuous",
-                      backgroundColor: t.textPrimary,
-                      alignItems: "center",
-                      justifyContent: "center",
-                      opacity: inputText.trim() ? (pressed ? 0.9 : 1) : 0.4,
-                    })}
-                  >
-                    <Icons.send color={t.bgElevated} size={20} />
-                  </Pressable>
-                </View>
-              )}
-
-              {isCreating && (
-                <View style={{ paddingHorizontal: spacing.page, paddingTop: 8 }}>
-                  <Text style={[type.bodySmall, { color: t.textSecondary }]}>
-                    Creating your goal…
-                  </Text>
-                </View>
-              )}
+                      borderWidth: 1,
+                      borderColor: t.inputBorder,
+                      color: t.textPrimary,
+                      opacity: isCreating ? 0.45 : 1,
+                    },
+                  ]}
+                  multiline
+                  onSubmitEditing={handleSend}
+                  returnKeyType="default"
+                  editable={!isCreating}
+                />
+                <Pressable
+                  onPress={handleSend}
+                  disabled={!inputText.trim() || isCreating}
+                  style={({ pressed }) => ({
+                    width: 48,
+                    height: 48,
+                    borderRadius: 16,
+                    borderCurve: "continuous",
+                    backgroundColor: ctaBackground,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    opacity: !inputText.trim() || isCreating ? 0.35 : pressed ? 0.88 : 1,
+                  })}
+                >
+                  {isCreating ? (
+                    <ActivityIndicator size="small" color={onCtaColor} />
+                  ) : (
+                    <Icons.arrowUp size={20} color={onCtaColor} />
+                  )}
+                </Pressable>
+              </View>
+            </View>
           </Animated.View>
         </KeyboardAvoidingView>
       </View>
