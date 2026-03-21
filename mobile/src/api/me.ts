@@ -1,5 +1,5 @@
 /**
- * GET /me and GET /me/checkout (current user and Lemon Squeezy checkout URL).
+ * GET /me and GET /me/checkout (current user and Polar hosted checkout URL).
  */
 import { apiClient } from "./axios-instance";
 

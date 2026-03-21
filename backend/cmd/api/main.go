@@ -19,17 +19,6 @@ import (
 	"aether/backend/pkg/push"
 )
 
-// lemonConfigAdapter implements gin.MeConfig for Lemon Squeezy checkout.
-type lemonConfigAdapter struct {
-	apiKey    string
-	storeID   string
-	variantID string
-}
-
-func (c *lemonConfigAdapter) LemonSqueezyAPIKey() string    { return c.apiKey }
-func (c *lemonConfigAdapter) LemonSqueezyStoreID() string  { return c.storeID }
-func (c *lemonConfigAdapter) LemonSqueezyVariantID() string { return c.variantID }
-
 //go:embed migrations/*.sql
 var migrationsFS embed.FS
 
@@ -93,17 +82,17 @@ func main() {
 	notificationHandlers := gin.NewNotificationHandlers(notificationUC)
 	skillsMapHandlers := gin.NewSkillsMapHandlers(skillsMapUC)
 
-	lemonMeConfig := &lemonConfigAdapter{
-		apiKey:    cfg.LemonSqueezyAPIKey,
-		storeID:   cfg.LemonSqueezyStoreID,
-		variantID: cfg.LemonSqueezyVariantID,
+	polarCheckout := gin.PolarCheckoutConfig{
+		AccessToken:  cfg.PolarAccessToken,
+		ProProductID: cfg.PolarProProductID,
+		APIBaseURL:   cfg.PolarAPIBaseURL,
 	}
-	meHandlers := gin.NewMeHandlers(userRepo, lemonMeConfig)
-	lemonWebhookHandlers := gin.NewLemonWebhookHandlers(userRepo, cfg.LemonSqueezyWebhookSecret)
+	meHandlers := gin.NewMeHandlers(userRepo, polarCheckout)
+	polarWebhookHandlers := gin.NewPolarWebhookHandlers(userRepo, cfg.PolarWebhookSecret)
 
 	authMiddleware := gin.AuthMiddleware([]byte(cfg.JWTSecret))
 
-	router := gin.Router(authHandlers, goalHandlers, subtaskHandlers, planHandlers, notificationHandlers, skillsMapHandlers, meHandlers, lemonWebhookHandlers, authMiddleware)
+	router := gin.Router(authHandlers, goalHandlers, subtaskHandlers, planHandlers, notificationHandlers, skillsMapHandlers, meHandlers, polarWebhookHandlers, authMiddleware)
 
 	addr := fmt.Sprintf(":%d", cfg.Port)
 	if port := os.Getenv("PORT"); port != "" {

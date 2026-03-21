@@ -17,15 +17,14 @@ func Router(
 	notifications *NotificationHandlers,
 	skillsMap *SkillsMapHandlers,
 	me *MeHandlers,
-	lemonWebhook *LemonWebhookHandlers,
+	polarWebhook *PolarWebhookHandlers,
 	authMiddleware gin.HandlerFunc,
 ) *gin.Engine {
 	r := gin.Default()
 	r.GET("/health", func(c *gin.Context) {
 		c.JSON(200, gin.H{"status": "ok"})
 	})
-	// Lemon Squeezy webhook (no auth; verified by signature)
-	r.POST("/webhooks/lemon", lemonWebhook.LemonWebhook)
+	r.POST("/webhooks/polar", polarWebhook.PolarWebhook)
 
 	// Spec and UI on separate paths so Gin's router doesn't conflict (catch-all vs static segment).
 	r.GET("/swagger/doc.json", func(c *gin.Context) {

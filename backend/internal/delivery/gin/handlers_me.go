@@ -4,27 +4,28 @@ import (
 	"bytes"
 	"encoding/json"
 	"net/http"
+	"strings"
 
 	"aether/backend/internal/usecase"
 	"github.com/gin-gonic/gin"
 )
 
+// PolarCheckoutConfig holds Polar API settings for hosted checkout.
+type PolarCheckoutConfig struct {
+	AccessToken   string
+	ProProductID  string
+	APIBaseURL    string // e.g. https://api.polar.sh or https://sandbox-api.polar.sh
+}
+
 // MeHandlers handle GET /me and GET /me/checkout.
 type MeHandlers struct {
 	userRepo usecase.UserRepository
-	config   MeConfig
-}
-
-// MeConfig provides Lemon Squeezy and app config for checkout.
-type MeConfig interface {
-	LemonSqueezyAPIKey() string
-	LemonSqueezyStoreID() string
-	LemonSqueezyVariantID() string
+	polar    PolarCheckoutConfig
 }
 
 // NewMeHandlers returns new MeHandlers.
-func NewMeHandlers(userRepo usecase.UserRepository, config MeConfig) *MeHandlers {
-	return &MeHandlers{userRepo: userRepo, config: config}
+func NewMeHandlers(userRepo usecase.UserRepository, polar PolarCheckoutConfig) *MeHandlers {
+	return &MeHandlers{userRepo: userRepo, polar: polar}
 }
 
 // GetMe GET /me — returns current user id, email, tier (for refetch after checkout).
@@ -46,7 +47,7 @@ func (h *MeHandlers) GetMe(c *gin.Context) {
 	})
 }
 
-// CreateCheckout GET /me/checkout?plan=pro — returns Lemon Squeezy checkout URL with user_id in custom_data.
+// CreateCheckout GET /me/checkout?plan=pro — returns Polar hosted checkout URL.
 func (h *MeHandlers) CreateCheckout(c *gin.Context) {
 	userID := GetUserID(c)
 	if userID == "" {
@@ -58,43 +59,39 @@ func (h *MeHandlers) CreateCheckout(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "plan must be 'pro'"})
 		return
 	}
-	apiKey := h.config.LemonSqueezyAPIKey()
-	storeID := h.config.LemonSqueezyStoreID()
-	variantID := h.config.LemonSqueezyVariantID()
-	if apiKey == "" || storeID == "" || variantID == "" {
+	if h.polar.AccessToken == "" || h.polar.ProProductID == "" {
 		c.JSON(http.StatusServiceUnavailable, gin.H{"error": "checkout not configured"})
 		return
 	}
-
-	body := map[string]interface{}{
-		"data": map[string]interface{}{
-			"type": "checkouts",
-			"attributes": map[string]interface{}{
-				"checkout_data": map[string]interface{}{
-					"custom": map[string]string{
-						"user_id": userID,
-					},
-				},
-			},
-			"relationships": map[string]interface{}{
-				"store": map[string]interface{}{
-					"data": map[string]string{"type": "stores", "id": storeID},
-				},
-				"variant": map[string]interface{}{
-					"data": map[string]string{"type": "variants", "id": variantID},
-				},
-			},
-		},
+	u, err := h.userRepo.GetByID(userID)
+	if err != nil || u == nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "user not found"})
+		return
 	}
-	bodyBytes, _ := json.Marshal(body)
-	req, err := http.NewRequest(http.MethodPost, "https://api.lemonsqueezy.com/v1/checkouts", bytes.NewReader(bodyBytes))
+	body := map[string]interface{}{
+		"products":             []string{h.polar.ProProductID},
+		"external_customer_id": userID,
+		"customer_email":       u.Email,
+	}
+	bodyBytes, err := json.Marshal(body)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to encode checkout"})
+		return
+	}
+	base := strings.TrimSpace(h.polar.APIBaseURL)
+	if base == "" {
+		base = "https://api.polar.sh"
+	}
+	base = strings.TrimSuffix(base, "/")
+	req, err := http.NewRequest(http.MethodPost, base+"/v1/checkouts/", bytes.NewReader(bodyBytes))
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to create checkout request"})
 		return
 	}
-	req.Header.Set("Authorization", "Bearer "+apiKey)
-	req.Header.Set("Content-Type", "application/vnd.api+json")
-	req.Header.Set("Accept", "application/vnd.api+json")
+	req.Header.Set("Authorization", "Bearer "+h.polar.AccessToken)
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Accept", "application/json")
+
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
 		c.JSON(http.StatusBadGateway, gin.H{"error": "checkout service unavailable"})
@@ -105,16 +102,28 @@ func (h *MeHandlers) CreateCheckout(c *gin.Context) {
 		c.JSON(http.StatusBadGateway, gin.H{"error": "checkout creation failed"})
 		return
 	}
-	var result struct {
-		Data struct {
-			Attributes struct {
-				URL string `json:"url"`
-			} `json:"attributes"`
-		} `json:"data"`
-	}
-	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil || result.Data.Attributes.URL == "" {
+
+	var raw map[string]interface{}
+	if err := json.NewDecoder(resp.Body).Decode(&raw); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "invalid checkout response"})
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"url": result.Data.Attributes.URL})
+	url := polarExtractCheckoutURL(raw)
+	if url == "" {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "invalid checkout response"})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"url": url})
+}
+
+func polarExtractCheckoutURL(raw map[string]interface{}) string {
+	if u, ok := raw["url"].(string); ok && u != "" {
+		return u
+	}
+	if ch, ok := raw["checkout"].(map[string]interface{}); ok {
+		if u, ok := ch["url"].(string); ok && u != "" {
+			return u
+		}
+	}
+	return ""
 }
