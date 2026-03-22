@@ -29,6 +29,18 @@ export function Nav() {
           >
             Pricing
           </a>
+          <Link
+            to="/about"
+            className="transition-colors hover:text-[#1C1C1E] dark:hover:text-[#FFFFFF]"
+          >
+            About
+          </Link>
+          <Link
+            to="/privacy"
+            className="transition-colors hover:text-[#1C1C1E] dark:hover:text-[#FFFFFF]"
+          >
+            Privacy
+          </Link>
         </div>
       </div>
       <div className="flex items-center gap-4 text-sm">
