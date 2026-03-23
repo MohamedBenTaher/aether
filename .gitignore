@@ -14,4 +14,5 @@ backend/data/
 **/.agents/**
 **/.cursor/**
 **/.superdesign/**
-**/docs/**
+# **/docs/** — backend/docs is committed (swag-generated Swagger package)
+!backend/docs/
